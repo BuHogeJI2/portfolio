@@ -44,11 +44,11 @@ export function RetroTv({ channelId, onChannel, onClose }: RetroTvProps) {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
-    if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+    if (event.key === 'ArrowRight') {
       event.preventDefault();
       zap(1);
     }
-    if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+    if (event.key === 'ArrowLeft') {
       event.preventDefault();
       zap(-1);
     }
@@ -112,6 +112,7 @@ export function RetroTv({ channelId, onChannel, onClose }: RetroTvProps) {
                     type="button"
                     className={cx(styles.channel, i === index && styles.on)}
                     aria-current={i === index ? 'true' : undefined}
+                    aria-label={`Channel ${i + 1}: ${item.title}`}
                     onClick={() => onChannel(item.id)}
                   >
                     <span className={styles.channelNumber}>
