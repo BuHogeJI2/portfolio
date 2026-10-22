@@ -1,6 +1,9 @@
+import { useRadioAudio } from '@/audio/use-radio-audio';
+import { SoundPill } from '@/components/page/sound-pill';
 import { Paper } from '@/components/paper/paper';
 import { Radio } from '@/components/radio/radio';
 import { useContactForm } from '@/contact/use-contact-form';
+import { cx } from '@/lib/cx';
 import { SOCIAL_LINKS } from '@/radio/stations';
 import { useRadio } from '@/radio/use-radio';
 import styles from './app.module.css';
@@ -8,6 +11,7 @@ import styles from './app.module.css';
 export function App() {
   const radio = useRadio();
   const contact = useContactForm();
+  const sound = useRadioAudio(radio.state);
 
   return (
     <div className={styles.page}>
@@ -34,8 +38,10 @@ export function App() {
         ))}
       </nav>
 
+      <SoundPill sound={sound} className={cx(styles.sound, 'desktop-only')} />
+
       <main className={styles.main}>
-        <Radio radio={radio} />
+        <Radio radio={radio} sound={sound} />
         <Paper radio={radio} contact={contact} />
       </main>
 

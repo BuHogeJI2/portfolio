@@ -16,8 +16,8 @@ and `StrictMode`.
 - `Paper`, the printed output beside (desktop) or below (mobile) the radio;
 - a polite live region that announces tuning.
 
-`App` owns two hooks: `useRadio` (radio state and behavior) and `useContactForm` (the contact draft and
-send state, kept here so tuning never discards them).
+`App` owns three hooks: `useRadio` (radio state and behavior), `useRadioAudio` (opt-in sound) and
+`useContactForm` (the contact draft and send state, kept here so tuning never discards them).
 
 ## Routing and URLs
 
@@ -40,6 +40,15 @@ State and data, no markup.
   actions, live announcements, reduced motion.
 - `use-flap-text.ts` — the split-flap settle animation as cells.
 
+### `src/audio`
+
+- `radio-audio.ts` — `RadioAudio`, a plain class around Web Audio. FM and AIR beds are synthesized and
+  run in sync so a band change crossfades; tuning adds a click, a band-selector thud and a paper feed; AIR
+  gets one quiet chime. It suspends while the tab is hidden, restarts the scheduler from "now" on return,
+  and ignores promises from an older start/stop through a generation counter.
+- `use-radio-audio.ts` — creates the engine from the SOUND click (browsers need a user gesture), plays
+  cues when the radio state changes, and exposes `on`, `issue` and `toggle` (which retries when blocked).
+
 ### `src/components/radio`
 
 The cabinet. `radio.tsx` lays out the rim keys, band keys, grille, display zone, presets, tuner and
@@ -55,7 +64,8 @@ project mock-ups; `sheet-parts.tsx` holds shared pieces.
 
 ### `src/components/page`
 
-`error-boundary.tsx`, the "No signal" screen for render failures.
+`error-boundary.tsx`, the "No signal" screen for render failures, and `sound-pill.tsx`, the desktop
+SOUND button. On mobile the SOUND key sits on the radio's rim.
 
 ### `src/contact`
 

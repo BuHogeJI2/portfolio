@@ -1,4 +1,5 @@
-import { type KeyboardEvent, type ReactNode } from 'react';
+import { type KeyboardEvent } from 'react';
+import { type RadioSound } from '@/audio/use-radio-audio';
 import { cx } from '@/lib/cx';
 import { BAND_IDS, BANDS, PANEL_IDS, PANELS } from '@/radio/stations';
 import { type RadioController } from '@/radio/use-radio';
@@ -8,13 +9,12 @@ import styles from './radio.module.css';
 
 type RadioProps = {
   radio: RadioController;
-  rimExtra?: ReactNode;
-  rimHint?: ReactNode;
+  sound: RadioSound;
 };
 
 const KNOB_SWEEP = 270;
 
-export function Radio({ radio, rimExtra, rimHint }: RadioProps) {
+export function Radio({ radio, sound }: RadioProps) {
   const { state, station, band, actions, radioRef } = radio;
   const index = state.selected[state.band];
   const count = band.stations.length;
@@ -36,7 +36,13 @@ export function Radio({ radio, rimExtra, rimHint }: RadioProps) {
     <section ref={radioRef} className={styles.radio} aria-label="Radio">
       <div className={styles.rimLabel}>
         <span>PROGRAM</span>
-        {rimHint}
+        {sound.on && (
+          <span className={cx(styles.soundHint, 'mobile-only')}>
+            {sound.issue
+              ? 'Sound blocked. Tap SOUND to retry.'
+              : 'No sound? Check volume / Silent mode'}
+          </span>
+        )}
       </div>
       <div className={styles.rim}>
         <span className={styles.rimBase} />
@@ -55,7 +61,20 @@ export function Radio({ radio, rimExtra, rimHint }: RadioProps) {
             <span className={styles.rimHint}>{PANELS[id].hint}</span>
           </button>
         ))}
-        {rimExtra}
+        <button
+          type="button"
+          className={cx(styles.rimKey, sound.on && styles.on, 'mobile-only')}
+          aria-pressed={sound.on}
+          onClick={sound.toggle}
+        >
+          <span className={styles.rimTitle}>
+            <Equalizer playing={sound.on && !sound.issue} />
+            SOUND
+          </span>
+          <span className={styles.rimHint}>
+            {sound.on ? (sound.issue ? 'retry' : 'on') : 'off'}
+          </span>
+        </button>
       </div>
 
       <div className={styles.receiver}>
@@ -155,6 +174,19 @@ export function Radio({ radio, rimExtra, rimHint }: RadioProps) {
         <span className={styles.slot} aria-hidden="true" />
       </div>
     </section>
+  );
+}
+
+export function Equalizer({ playing }: { playing: boolean }) {
+  return (
+    <span
+      className={cx(styles.eq, playing && styles.playing)}
+      aria-hidden="true"
+    >
+      <span />
+      <span />
+      <span />
+    </span>
   );
 }
 

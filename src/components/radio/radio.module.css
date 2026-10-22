@@ -94,6 +94,48 @@
   color: var(--ink);
 }
 
+.soundHint {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--amber);
+  text-align: right;
+}
+
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 11px;
+}
+
+.eq span {
+  width: 2.5px;
+  height: 3px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.eq.playing span {
+  animation: eq 0.5s ease-in-out infinite alternate;
+}
+
+.eq.playing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.eq.playing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes eq {
+  from {
+    height: 3px;
+  }
+  to {
+    height: 11px;
+  }
+}
+
 .receiver {
   position: relative;
   z-index: 2;
@@ -544,6 +586,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .eq.playing span {
+    animation: none;
+    height: 8px;
+  }
+
   .knob,
   .rimKey,
   .band,

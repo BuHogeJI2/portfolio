@@ -34,6 +34,10 @@ Then check the affected user flows in the browser.
   tuning away and back
 - keyboard tab order on both layouts never lands on a hidden control
 - reduced motion: no flap spin, needle spring, paper feed or smooth scroll
+- sound: starts only from SOUND; rapid tuning does not stack effects; band switch crossfades; mute
+  during the pending AIR chime is silent; hiding the tab suspends audio and showing it resumes without a
+  burst of missed bars; muting while a resume is pending leaves nothing scheduled; on a real iPhone,
+  check the Silent switch hint and the relative loudness of FM, AIR, chime and paper feed
 - layout at 320×568, 360×640, 390×844, 390×664, 844×390 (landscape), 1099 and 1100 wide, 1280 and
   1440×900 has no horizontal scroll
 

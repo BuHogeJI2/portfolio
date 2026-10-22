@@ -1,0 +1,36 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 22px;
+  border: 2px solid var(--amber);
+  border-radius: 26px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--cream);
+}
+
+.pill:hover {
+  background: rgb(216 149 100 / 0.12);
+}
+
+.pill.on {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+.hint {
+  max-width: 260px;
+  font-size: 13px;
+  color: var(--amber);
+  text-align: right;
+}
