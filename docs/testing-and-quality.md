@@ -2,10 +2,10 @@
 
 ## Current State
 
-- Available scripts: `yarn dev`, `yarn build`, `yarn preview`, `yarn lint`, `yarn typecheck`
+- Available scripts: `yarn dev`, `yarn build`, `yarn preview`, `yarn lint`, `yarn typecheck`, `yarn test`
 - ESLint provides the repository lint gate
 - TypeScript runs in no-emit mode as the typecheck gate
-- There is no automated test suite because the current app contains presentation and integration code without non-trivial business logic
+- Vitest runs unit tests for pure logic only; today that is the radio state model in `src/radio/radio-state.test.ts` (tuning rules, band memory, panels, station URL) and station data constraints
 - There is no CI pipeline documented in the repository
 
 ## Minimum Verification For Changes
@@ -15,6 +15,7 @@ Run:
 ```bash
 yarn lint
 yarn typecheck
+yarn test
 yarn build
 ```
 
