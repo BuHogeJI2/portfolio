@@ -1,0 +1,32 @@
+import { cx } from '@/lib/cx';
+import { type RadioController } from '@/radio/use-radio';
+import { OutputHeading, PanelHead } from './sheet-parts';
+import styles from './paper.module.css';
+
+export function AboutSheet({ radio }: { radio: RadioController }) {
+  return (
+    <article className={cx(styles.sheet, styles.sleeve)}>
+      <PanelHead kicker="ON AIR · TALK" onBack={radio.actions.closePanel} />
+      <div className={styles.host}>
+        <img
+          className={styles.hostPhoto}
+          src="/images/photos/d_demidovich_profile.webp"
+          width={1122}
+          height={1402}
+          alt="Dmitry Demidovich"
+        />
+        <div>
+          <OutputHeading>Your host</OutputHeading>
+          <p className={styles.kicker}>DMITRY DEMIDOVICH</p>
+        </div>
+      </div>
+      <p className={styles.talk}>
+        Hi, I'm Dmitry. I've been building frontends since 2020. Most of that
+        work is Swiss travel platforms: search, filters, maps and booking. I
+        also build small tools — a prompt composer, a podcast feed, a kit for my
+        coding agents. This radio is one of them.
+      </p>
+      <p className={styles.signOff}>Turn the knob.</p>
+    </article>
+  );
+}

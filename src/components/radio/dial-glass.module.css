@@ -1,0 +1,213 @@
+.glass {
+  --focus: var(--amber);
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--glass);
+  box-shadow: inset 0 3px 10px rgb(0 0 0 / 0.6);
+}
+
+.scale {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+.tick {
+  position: absolute;
+  bottom: 8px;
+  width: 1.5px;
+  height: 9px;
+  background: var(--cream);
+}
+
+.tick.major {
+  height: 18px;
+}
+
+.majorLabel {
+  position: absolute;
+  bottom: 40px;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--cream);
+}
+
+.stationLabel {
+  position: absolute;
+  top: 6px;
+  padding: 2px 4px;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--dial-text);
+  white-space: nowrap;
+}
+
+.stationLabel:hover {
+  color: var(--cream);
+}
+
+.stationLabel.current {
+  color: var(--amber);
+}
+
+.needle {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+  transition: left 0.7s var(--spring);
+}
+
+.unit {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+
+.register {
+  container: register / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 6px;
+}
+
+.registerHead {
+  display: flex;
+  justify-content: space-between;
+  flex: none;
+  height: 16px;
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+@container register (max-width: 299px) {
+  .registerHint {
+    display: none;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 10px 50px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  flex: 1 1 0;
+  min-height: 44px;
+  width: 100%;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--dial-text);
+  text-align: left;
+}
+
+.row:hover {
+  background: #2f2836;
+}
+
+.row.on {
+  background: var(--glass-row);
+  color: var(--cream);
+}
+
+.rowLamp {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #6b5f55;
+}
+
+.rowLamp.on {
+  background: var(--amber);
+  box-shadow: 0 0 8px var(--amber);
+}
+
+.rowName {
+  min-width: 0;
+}
+
+.plainName {
+  display: none;
+  overflow: hidden;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Below this width a 13-character flap row would shrink under 10 px per cell, so plain text reads better. */
+@container register (max-width: 249px) {
+  .rowName > :first-child {
+    display: none;
+  }
+
+  .plainName {
+    display: block;
+  }
+}
+
+.airport {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+
+@media (min-width: 1100px) {
+  .tick {
+    bottom: 14px;
+    height: 11px;
+  }
+
+  .tick.major {
+    height: 22px;
+  }
+
+  .stationLabel {
+    top: 14px;
+  }
+
+  .needle {
+    top: 8px;
+    bottom: 8px;
+    box-shadow: 0 0 12px var(--amber);
+  }
+
+  .register {
+    padding: 9px 12px;
+  }
+
+  .registerHead {
+    height: 13px;
+    padding: 0 10px 3px;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+
+  .row {
+    grid-template-columns: 22px 70px minmax(0, 1fr) 44px;
+    column-gap: 12px;
+    min-height: 0;
+    padding: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .needle {
+    transition: none;
+  }
+}

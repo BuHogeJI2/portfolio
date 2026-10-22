@@ -1,30 +1,17 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import routes from '@/routes';
-import App from '@/app';
-import { Loader } from '@/components/base/loader/loader';
-import { ThemeProvider } from '@/contexts/theme-context';
-import { RouteErrorPage } from '@/pages/route-error';
-import '@/global';
+import '@fontsource-variable/dm-sans';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '@/styles/global.css';
+import { App } from '@/app';
+import { ErrorBoundary } from '@/components/page/error-boundary';
 
-const container = document.getElementById('root') as HTMLElement;
-
-const root = createRoot(container);
-
-const router = createBrowserRouter([
-  {
-    path: '/',
-    element: <App />,
-    children: routes,
-    errorElement: <RouteErrorPage />,
-  },
-]);
-
-root.render(
+createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <ThemeProvider>
-      <RouterProvider router={router} fallbackElement={<Loader />} />
-    </ThemeProvider>
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 );

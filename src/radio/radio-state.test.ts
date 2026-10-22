@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   currentStation,
   initialRadioState,
+  legacyPanel,
   radioReducer,
   stationSearch,
   type RadioState,
@@ -105,6 +106,26 @@ describe('station URL', () => {
       band: 'air',
       selected: { air: 1 },
     });
+  });
+});
+
+describe('legacy paths', () => {
+  it('opens the matching panel for paths of the previous site', () => {
+    expect(initialRadioState('', '/about').panel).toBe('about');
+    expect(initialRadioState('', '/Contact/').panel).toBe('contact');
+    expect(initialRadioState('', '/projects').panel).toBe('guide');
+    expect(initialRadioState('', '/skills').panel).toBe('guide');
+  });
+
+  it('ignores other paths', () => {
+    expect(initialRadioState('', '/experience')).toEqual(start());
+    expect(legacyPanel('/')).toBeNull();
+  });
+
+  it('combines a station query with a legacy path', () => {
+    const state = initialRadioState('?station=travelhouse', '/contact');
+    expect(currentStation(state).id).toBe('travelhouse');
+    expect(state.panel).toBe('contact');
   });
 });
 

@@ -21,6 +21,14 @@ export const DEFAULT_BAND: BandId = 'air';
 
 const STATION_PARAM = 'station';
 
+// Paths of the previous multi-page site, kept so old links still open the matching part of the radio.
+const LEGACY_PANELS: Record<string, PanelId> = {
+  '/about': 'about',
+  '/contact': 'contact',
+  '/projects': 'guide',
+  '/skills': 'guide',
+};
+
 function wrap(index: number, length: number): number {
   return ((index % length) + length) % length;
 }
@@ -76,12 +84,12 @@ function findStation(id: string): { band: BandId; index: number } | null {
   return null;
 }
 
-/** Builds the starting state, tuned to `?station=<id>` when the query names a known station. */
-export function initialRadioState(search: string): RadioState {
+/** Builds the starting state from `?station=<id>` and from a path of the previous site, ignoring unknown values. */
+export function initialRadioState(search: string, pathname = '/'): RadioState {
   const state: RadioState = {
     band: DEFAULT_BAND,
     selected: { fm: 0, air: 0 },
-    panel: null,
+    panel: legacyPanel(pathname),
     tuneCount: 0,
     printCount: 0,
   };
@@ -100,4 +108,9 @@ export function stationSearch(state: RadioState, search: string): string {
   const params = new URLSearchParams(search);
   params.set(STATION_PARAM, currentStation(state).id);
   return `?${params.toString()}`;
+}
+
+export function legacyPanel(pathname: string): PanelId | null {
+  const path = pathname.toLowerCase().replace(/\/+$/, '');
+  return LEGACY_PANELS[path] ?? null;
 }

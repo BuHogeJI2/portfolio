@@ -1,22 +1,47 @@
-import { Fragment } from 'react';
-import { Outlet, ScrollRestoration } from 'react-router-dom';
-import { Navbar } from '@/components/base/navbar/navbar';
-import { Footer } from '@/components/base/footer/footer';
-import { PageBackground } from '@/components/base/page-background';
+import { Paper } from '@/components/paper/paper';
+import { Radio } from '@/components/radio/radio';
+import { useContactForm } from '@/contact/use-contact-form';
+import { SOCIAL_LINKS } from '@/radio/stations';
+import { useRadio } from '@/radio/use-radio';
+import styles from './app.module.css';
 
-export default function App() {
+export function App() {
+  const radio = useRadio();
+  const contact = useContactForm();
+
   return (
-    <Fragment>
-      <PageBackground>
-        <div className="flex min-h-screen flex-col">
-          <Navbar />
-          <main className="relative z-10 flex-1 pb-16 pt-28 md:pb-20 md:pt-32">
-            <Outlet />
-          </main>
-          <Footer />
-        </div>
-      </PageBackground>
-      <ScrollRestoration />
-    </Fragment>
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <p className={styles.kicker}>BUHOGEJI FM / AIR · ON AIR SINCE 2020</p>
+        <h1 className={styles.name}>Dmitry Demidovich</h1>
+        <p className={styles.tagline}>
+          Frontend engineer. Travel platforms on one band, my own tools on the
+          other.
+        </p>
+      </header>
+
+      <nav className={styles.links} aria-label="Elsewhere">
+        {SOCIAL_LINKS.map(link => (
+          <a
+            key={link.href}
+            className={styles.link}
+            href={link.href}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <main className={styles.main}>
+        <Radio radio={radio} />
+        <Paper radio={radio} contact={contact} />
+      </main>
+
+      <div className="visually-hidden" role="status" aria-live="polite">
+        {radio.announcement}
+      </div>
+    </div>
   );
 }

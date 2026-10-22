@@ -1,27 +1,15 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="author" content="Dmitry Demidovich" />
     <meta
       name="description"
-      content="Dmitry Demidovich is a product-focused frontend engineer building clear, resilient React interfaces and frontend systems."
+      content="Dmitry Demidovich, frontend engineer. A retro radio: travel platforms on the AIR band, his own tools on FM."
     />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#0b1220" />
-
-    <script>
-      try {
-        const savedTheme = localStorage.getItem('theme');
-        document.documentElement.classList.toggle(
-          'dark',
-          savedTheme !== 'light',
-        );
-      } catch {
-        document.documentElement.classList.add('dark');
-      }
-    </script>
+    <meta name="theme-color" content="#292330" />
 
     <link rel="canonical" href="https://buhogeji.me/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -32,7 +20,7 @@
     <meta property="og:title" content="Dmitry Demidovich | Frontend Engineer" />
     <meta
       property="og:description"
-      content="Product-focused frontend engineering for clear interfaces, resilient systems, and thoughtful delivery."
+      content="A retro radio portfolio: travel platforms on the AIR band, my own tools on FM. Turn the knob."
     />
     <meta property="og:url" content="https://buhogeji.me/" />
     <meta
@@ -53,7 +41,7 @@
     />
     <meta
       name="twitter:description"
-      content="Product-focused frontend engineering for clear interfaces, resilient systems, and thoughtful delivery."
+      content="A retro radio portfolio: travel platforms on the AIR band, my own tools on FM. Turn the knob."
     />
     <meta
       name="twitter:image"
@@ -68,6 +56,41 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main
+        style="
+          padding: 24px;
+          font-family: sans-serif;
+          color: #f0dfc5;
+          background: #292330;
+        "
+      >
+        <h1>Dmitry Demidovich, frontend engineer</h1>
+        <p>
+          This site is an interactive radio and needs JavaScript. My work and
+          links:
+        </p>
+        <ul>
+          <li>
+            <a href="https://www.hotelplan.ch">Hotelplan</a>,
+            <a href="https://migros-ferien.ch/">Migros-Ferien</a>,
+            <a href="https://travelhouse.ch/">Travelhouse</a>
+          </li>
+          <li>
+            <a href="https://prompts.buhogeji.me">prompt-helper</a>,
+            <a href="https://sibarit.org">sybarite-feed</a>,
+            <a href="https://github.com/BuHogeJI2/ai-config">ai-config</a>
+          </li>
+          <li>
+            <a href="https://github.com/BuHogeJI2">GitHub</a>,
+            <a href="https://www.linkedin.com/in/d-demidovich/">LinkedIn</a>,
+            <a href="https://www.upwork.com/freelancers/~0172bfbb89bd2d6d6b"
+              >Upwork</a
+            >, <a href="/files/cv_demidovich_2026.pdf">CV</a>
+          </li>
+        </ul>
+      </main>
+    </noscript>
     <script type="module" src="/src/index.tsx"></script>
   </body>
 </html>

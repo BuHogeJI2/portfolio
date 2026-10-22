@@ -1,0 +1,75 @@
+.flaps {
+  display: flex;
+  gap: var(--flap-gap);
+}
+
+.small {
+  /* 120px is the rest of an AIR register row: padding, lamp, frequency, gaps and 12 flap gaps. */
+  --flap-w: clamp(10px, calc((100cqw - 120px) / 13), 13px);
+  --flap-h: calc(var(--flap-w) * 1.54);
+  --flap-font: calc(var(--flap-w) * 0.92);
+  --flap-gap: 2px;
+}
+
+.large {
+  --flap-w: clamp(14px, calc((100cqw - 32px - 36px) / 13), 32px);
+  --flap-h: calc(var(--flap-w) * 1.375);
+  --flap-font: calc(var(--flap-w) * 0.8);
+  --flap-gap: 3px;
+}
+
+.flap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--flap-w);
+  height: var(--flap-h);
+  border-radius: 3px;
+  background: linear-gradient(
+    var(--cabinet) 0,
+    var(--cabinet) 49%,
+    var(--page-deep) 49%,
+    var(--page-deep) 51%,
+    #332b38 51%,
+    #332b38 100%
+  );
+  color: var(--cream);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: var(--flap-font);
+  white-space: pre;
+}
+
+.spin {
+  color: var(--amber);
+  animation: flap-spin 0.11s linear infinite;
+}
+
+@keyframes flap-spin {
+  0% {
+    transform: perspective(200px) rotateX(0);
+  }
+  45% {
+    transform: perspective(200px) rotateX(-82deg);
+  }
+  55% {
+    transform: perspective(200px) rotateX(82deg);
+  }
+  100% {
+    transform: perspective(200px) rotateX(0);
+  }
+}
+
+@media (min-width: 1100px) {
+  .small {
+    --flap-w: 17px;
+    --flap-h: 24px;
+    --flap-font: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}

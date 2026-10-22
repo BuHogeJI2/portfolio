@@ -1,0 +1,129 @@
+import { useEffect, useReducer, useRef, useState } from 'react';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import {
+  currentStation,
+  initialRadioState,
+  radioReducer,
+  stationSearch,
+  type RadioState,
+} from './radio-state';
+import { BANDS, type BandId, type PanelId } from './stations';
+
+type FocusJob = {
+  target: 'output' | 'knob' | PanelId;
+  reveal: 'output' | 'radio';
+};
+
+const OUTPUT_HEADING = '[data-output-heading]';
+const KNOB = '[data-knob]';
+const REVEAL_GAP = 12;
+
+function announce(state: RadioState): string {
+  if (state.tuneCount === 0) return '';
+  const station = currentStation(state);
+  const printed = state.band === 'air' ? '. Boarding pass printed.' : '';
+  // Live regions ignore an unchanged string, so a reprint of the same pass alternates a trailing space.
+  const nudge = state.tuneCount % 2 ? '' : ' ';
+  return `${BANDS[state.band].name} band, ${station.freq}, ${station.title}${printed}${nudge}`;
+}
+
+// Scrolls only when the element is out of comfortable view, so desktop (paper beside the radio)
+// never jumps while mobile (paper below the radio) brings the printout up.
+function reveal(
+  element: HTMLElement | null,
+  smooth: boolean,
+  needsScroll: (top: number) => boolean,
+) {
+  if (!element) return;
+  const top = element.getBoundingClientRect().top;
+  if (!needsScroll(top)) return;
+  window.scrollTo({
+    top: window.scrollY + top - REVEAL_GAP,
+    behavior: smooth ? 'smooth' : 'auto',
+  });
+}
+
+export function useRadio() {
+  const [state, dispatch] = useReducer(radioReducer, undefined, () =>
+    initialRadioState(window.location.search, window.location.pathname),
+  );
+  const [navCount, setNavCount] = useState(0);
+  const reducedMotion = useReducedMotion();
+  const radioRef = useRef<HTMLElement>(null);
+  const paperRef = useRef<HTMLElement>(null);
+  const jobRef = useRef<FocusJob | null>(
+    state.panel ? { target: 'output', reveal: 'output' } : null,
+  );
+
+  useEffect(() => {
+    const { pathname, search, hash } = window.location;
+    const nextSearch =
+      state.tuneCount > 0 ? stationSearch(state, search) : search;
+    if (pathname === '/' && nextSearch === search) return;
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `/${nextSearch}${hash}`,
+    );
+  }, [state]);
+
+  useEffect(() => {
+    const job = jobRef.current;
+    if (!job) return;
+    jobRef.current = null;
+    const smooth = !reducedMotion;
+    const radio = radioRef.current;
+    const paper = paperRef.current;
+    if (job.reveal === 'output') {
+      reveal(paper, smooth, top => top < 0 || top > window.innerHeight * 0.5);
+    } else {
+      reveal(radio, smooth, top => top < 0);
+    }
+    const selector =
+      job.target === 'output'
+        ? OUTPUT_HEADING
+        : job.target === 'knob'
+          ? KNOB
+          : `[data-opener="${job.target}"]`;
+    const root = job.target === 'output' ? paper : radio;
+    root?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+  }, [state, navCount, reducedMotion]);
+
+  const actions = {
+    tune: (band: BandId, index: number) =>
+      dispatch({ type: 'tune', band, index }),
+    step: (delta: number) => dispatch({ type: 'step', delta }),
+    switchBand: (band: BandId) => dispatch({ type: 'switchBand', band }),
+    togglePanel: (panel: PanelId) => {
+      if (state.panel !== panel)
+        jobRef.current = { target: 'output', reveal: 'output' };
+      dispatch({ type: 'togglePanel', panel });
+    },
+    closePanel: () => {
+      if (state.panel)
+        jobRef.current = { target: state.panel, reveal: 'radio' };
+      dispatch({ type: 'closePanel' });
+    },
+    pickFromGuide: (band: BandId, index: number) => {
+      jobRef.current = { target: 'output', reveal: 'output' };
+      dispatch({ type: 'tune', band, index });
+    },
+    backToDial: () => {
+      jobRef.current = { target: 'knob', reveal: 'radio' };
+      setNavCount(count => count + 1);
+    },
+  };
+
+  return {
+    state,
+    station: currentStation(state),
+    band: BANDS[state.band],
+    actions,
+    reducedMotion,
+    announcement: announce(state),
+    radioRef,
+    paperRef,
+  };
+}
+
+export type RadioController = ReturnType<typeof useRadio>;
