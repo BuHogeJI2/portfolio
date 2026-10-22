@@ -17,7 +17,7 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
 - `README.md`
   - Human-facing overview, setup, and local run commands
 - `docs/project-structure.md`
-  - App shell, routes, folders, content placement, and runtime notes
+  - App shell, URLs, folders, content placement, layout, and runtime notes
 - `docs/code-style.md`
   - Component, styling, and documentation conventions
 - `docs/testing-and-quality.md`
@@ -29,18 +29,17 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
 
 ## Source of Truth
 
-- Routing: `src/routes.tsx`
 - App shell: `src/app.tsx`
-- Route entry files: `src/pages/`
-- Shared UI primitives: `src/components/base/`
-- Page-specific sections and content data: `src/components/pages/`
-- Theme state: `src/contexts/theme-context.tsx`
+- Station content and radio state: `src/radio/`
+- Radio cabinet components: `src/components/radio/`
+- Printed outputs (sleeve, boarding pass, panels): `src/components/paper/`
+- Global tokens and reset: `src/styles/global.css`
 - Static assets: `public/`
 
 ## Repository Constraints
 
 - Package manager: `yarn@4.12.0`
-- Main scripts: `yarn dev`, `yarn build`, `yarn preview`, `yarn lint`, `yarn typecheck`
+- Main scripts: `yarn dev`, `yarn build`, `yarn preview`, `yarn lint`, `yarn typecheck`, `yarn test`
 - Contact form configuration lives in `.env.example`
 - There is currently no database or API layer beyond EmailJS
 - Testing intentionally excludes component, visual, and browser-automation suites; add focused unit tests only when non-trivial business logic warrants them
@@ -54,6 +53,7 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
 
 ## Current Product State
 
-- Active routes: home, about, skills, projects, contact, and 404
-- Route-level failures use a dedicated recovery page consistent with the shared design system
-- The portfolio depends on static assets in `public/` for project screenshots, photos, icons, and CV download
+- One page: a retro radio with FM · PERSONAL and AIR · TRAVEL bands, see `docs/radio-design-decisions.md`
+- No router; the station lives in `?station=`, and old paths (`/about`, `/contact`, `/projects`, `/skills`) open the matching panel
+- Render failures show the "No signal" screen from `src/components/page/error-boundary.tsx`
+- The radio depends on static assets in `public/` for project screenshots, the profile photo and the CV

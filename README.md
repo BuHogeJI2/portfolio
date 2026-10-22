@@ -6,11 +6,13 @@ Personal portfolio site for Dmitry Demidovich.
 
 ## What This App Includes
 
-- home, about, skills, projects, and contact pages
-- downloadable CV
-- light and dark theme toggle
-- project screenshots, profile photos, and social links
-- contact form integration through EmailJS
+The whole site is one interactive retro radio:
+
+- **AIR · TRAVEL** — Hotelplan, Migros-Ferien and Travelhouse, each printed as a boarding pass
+- **FM · PERSONAL** — prompt-helper, sybarite-feed, ai-config and this site, each printed as a record sleeve
+- **ABOUT**, **CONTACT** (a request-line form through EmailJS) and **GUIDE** keys on the top of the cabinet
+- a pocket-radio layout on phones and a tabletop radio on desktop
+- links to GitHub, LinkedIn, Upwork and the CV
 
 ## Start
 
@@ -44,6 +46,7 @@ yarn build
 ```bash
 yarn lint
 yarn typecheck
+yarn test
 yarn build
 ```
 
@@ -64,7 +67,7 @@ VITE_EMAILJS_PUBLIC_KEY=
 VITE_EMAILJS_TO_EMAIL=
 ```
 
-Without these values, the contact page still loads but message submission fails.
+Without these values, the radio still works but sending a request fails with an error message.
 
 ## Working On The App
 

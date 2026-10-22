@@ -4,40 +4,37 @@
 
 - Use Prettier with the repository config in `.prettierrc`
 - Keep two-space indentation, single quotes, and LF line endings
-- Let `prettier-plugin-tailwindcss` sort Tailwind utility classes
 
 ## React and TypeScript
 
-- Prefer function components
-- Match the surrounding file style for explicit return types when editing existing code
-- Keep props explicit with named interfaces or small inline object types
-- Keep route files in `src/pages/` thin and move page sections into `src/components/pages`
-
-## File Organization
-
-- Put reusable primitives in `src/components/base/`
-- Put route-specific sections in `src/components/pages/<page>/`
-- Keep static content near the component in `*.const.ts` or `*.const.tsx`
-- Use nearby `*.styles.ts` files when extracted class groups make the component easier to read
+- Prefer function components; an error boundary is the one class component
+- Use kebab-case file names and named exports
+- Keep props explicit with small type aliases or inline object types
+- Keep pure logic (state rules, URL parsing) in plain modules under `src/radio/` so it can be unit tested
+- Keep side effects that are not React concerns (Web Audio scheduling) out of components
 
 ## Styling
 
-- Prefer semantic Tailwind tokens for canvas, surfaces, content, accent, lines, focus, radii, and shadows before adding raw values
-- Preserve both light and dark theme behavior
-- Reuse layout and presentation primitives such as `Container`, `PageIntro`, `SectionHeading`, `Surface`, `ActionLink`, `Tag`, and `Reveal` before adding new abstractions
-- Keep prominent entrance motion limited to `Reveal`'s `hero` and `featured` variants, and preserve reduced-motion behavior
-- Use `clsx` or `cn` when conditional class composition improves clarity
+- Use CSS Modules next to the component (`name.module.css`) and the tokens in `src/styles/global.css`
+- Write styles mobile first; the desktop layout starts at `@media (min-width: 1100px)`
+- Use the `desktop-only` / `mobile-only` global helpers only for parts that exist in one layout
+- Set `--focus` on a surface instead of overriding outlines one by one: amber on dark surfaces, ink on
+  light ones
+- Respect `prefers-reduced-motion` for every animation and transition that moves things
 
 ## UX Expectations
 
-- Keep navigation, buttons, and links keyboard reachable
-- Avoid hover-only access to important information
-- Check mobile and desktop layouts when changing UI structure
-- Make loading, success, and error states explicit for user-facing async flows
+- Every control is a real button or link with a visible label; toggles use `aria-pressed`
+- Tap targets are at least 44 px on mobile
+- Avoid hover-only access to information
+- Station stepping never scrolls the page; navigation actions (program keys, guide picks, back links)
+  may scroll and move focus
+- Check 320 px, 390 px, landscape phone, 1100 px and 1440 px when changing layout
+- Make loading, success and error states explicit for user-facing async flows
 
 ## Documentation Expectations
 
 - Update `README.md` when setup or run commands change
-- Update `AGENTS.md` when technical doc files are added, removed, or renamed
+- Update `AGENTS.md` when technical doc files are added, removed or renamed
 - Update the relevant file in `docs/` when architecture or conventions change
-- Keep temporary implementation plans under `.tmp/plans/` and durable technical decisions in `docs/`
+- Record design decisions in `docs/radio-design-decisions.md` and implementation plans in `docs/plans/`

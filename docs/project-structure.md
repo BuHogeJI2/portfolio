@@ -1,90 +1,92 @@
 # Project Structure
 
+The site is one interactive page: a retro radio. FM · PERSONAL carries the owner's own projects, AIR ·
+TRAVEL carries the travel platforms. The design decisions behind it are in
+`docs/radio-design-decisions.md`.
+
 ## App Runtime
 
-`src/index.tsx` boots the app, creates the browser router, loads global styles, and wraps routing with `ThemeProvider`.
+`src/index.tsx` loads the fonts and `src/styles/global.css`, then renders `App` inside `ErrorBoundary`
+and `StrictMode`.
 
-`src/app.tsx` provides the shared shell:
+`src/app.tsx` is the page shell:
 
-- `PageBackground`
-- `Navbar`
-- routed `<main>` content through `Outlet`
-- `Footer`
-- `ScrollRestoration`
+- the header (name and tagline) and the links (GitHub, LinkedIn, Upwork, CV);
+- `Radio`, the cabinet with all controls;
+- `Paper`, the printed output beside (desktop) or below (mobile) the radio;
+- a polite live region that announces tuning.
 
-`src/routes.tsx` lazy-loads route pages and uses `Loader` as the suspense fallback.
+`App` owns two hooks: `useRadio` (radio state and behavior) and `useContactForm` (the contact draft and
+send state, kept here so tuning never discards them).
 
-## Routes
+## Routing and URLs
 
-- `/` -> `src/pages/index.tsx`
-- `/about` -> `src/pages/about.tsx`
-- `/skills` -> `src/pages/skills.tsx`
-- `/projects` -> `src/pages/projects.tsx`
-- `/contact` -> `src/pages/contact.tsx`
-- `*` -> `src/pages/404.tsx`
-
-Unexpected route failures render `src/pages/route-error.tsx` through the root router error boundary.
+There is no router. The tuned station lives in `?station=<id>` (written with `history.replaceState`
+after the first tune). Paths of the previous site open the matching panel and are then normalized to `/`:
+`/about` → ABOUT, `/contact` → CONTACT, `/projects` and `/skills` → GUIDE. The host must serve
+`index.html` for unknown paths.
 
 ## Directory Map
 
-### `src/pages`
+### `src/radio`
 
-Thin route entry files. Keep them light and delegate real page content to `src/components/pages`.
+State and data, no markup.
 
-### `src/components/base`
+- `stations.ts` — bands, stations, program panels, social links, the FM scale. All site content about
+  projects lives here.
+- `radio-state.ts` — the pure reducer (tune, step, band switch, panels), the initial state from the URL
+  and legacy paths, and the station query. Covered by `radio-state.test.ts`.
+- `use-radio.ts` — wires the reducer to the page: URL sync, focus and scroll jobs after navigation
+  actions, live announcements, reduced motion.
+- `use-flap-text.ts` — the split-flap settle animation as cells.
 
-Reusable UI primitives and layout blocks, including navigation, footer, container, image handling, and loaders.
+### `src/components/radio`
 
-The visual foundation includes shared page introductions, section headings, surfaces, action links, tags, and reduced-motion-aware reveal wrappers. Route layouts use `Container` for a consistent `max-w-6xl` content width.
+The cabinet. `radio.tsx` lays out the rim keys, band keys, grille, display zone, presets, tuner and
+slot with CSS grid areas; `display.tsx` renders the green LCD or the large flap board; `dial-glass.tsx`
+renders the FM scale (with the optional swipe) or the AIR register; `flaps.tsx` renders flap cells.
 
-### `src/components/pages`
+### `src/components/paper`
 
-Page-focused sections and content constants:
+The printed outputs. `paper.tsx` picks the sheet and remounts it on every print so the feed animation
+replays. Sheets: `sleeve.tsx` (FM project), `ticket.tsx` (AIR boarding pass), `about-sheet.tsx`,
+`contact-sheet.tsx` (EmailJS form and links), `guide-sheet.tsx`. `station-art.tsx` draws the small
+project mock-ups; `sheet-parts.tsx` holds shared pieces.
 
-- `about/`
-- `contact/`
-- `home/`
-- `projects/`
-- `skills/`
+### `src/components/page`
 
-This is the right place for route-specific sections, interaction logic, and content arrays that are not broadly reusable.
+`error-boundary.tsx`, the "No signal" screen for render failures.
 
-### `src/contexts`
+### `src/contact`
 
-Global React context providers. The current app uses this for theme state only.
+`use-contact-form.ts` sends the request line through EmailJS, loaded on first send.
 
-### `src/hooks`
+### `src/hooks`, `src/lib`, `src/styles`
 
-Shared hooks. `use-outside-click` supports the mobile navigation disclosure.
-
-### `src/lib`
-
-Small generic helpers such as `cn`.
+`use-reduced-motion.ts`; the `cx` class-name helper; `global.css` with colour and font tokens, the reset,
+focus style and the `desktop-only` / `mobile-only` helpers.
 
 ### `public`
 
-Static assets served directly by Vite:
+- `images/projects/` — screenshots of Hotelplan, Migros-Ferien and Travelhouse
+- `images/photos/` — the profile photo used in ABOUT
+- `images/social/` — the social preview image
+- `files/` — the CV PDF
+- `favicon.svg`
 
-- `images/projects/` for optimized WebP portfolio screenshots
-- `images/photos/` for the active WebP profile art and About portrait
-- `images/social/` for the 1200×630 social-preview image
-- `icons/` and `icons/svg/` for theme and skill icons
-- `favicon.svg` for the browser icon
-- `files/` for downloadable CV
+## Layout
 
-## Content Placement
-
-- Project case-study data: `src/components/pages/projects/project.const.ts`
-- Capability and technology data: `src/components/pages/skills/skills.const.ts`
-- Social/contact blocks: `src/components/pages/home/social-links/social-links.const.ts`
-- About experience highlights and strengths: `src/components/pages/about/about-me.const.ts`
+One component tree serves both layouts. Below 1100 px the radio is an upright pocket radio and the paper
+feeds out below it; from 1100 px the tabletop cabinet sits beside the paper. A few parts exist in one
+layout only and are hidden with `desktop-only` / `mobile-only` (the FM presets and the large flap board on
+desktop, "Back to the dial" on mobile).
 
 ## Runtime Notes
 
-- Dev server port is fixed to `5173` in `vite.config.ts`
-- Build output uses a manual `react-vendor` chunk
-- `vite-plugin-mkcert` is enabled for local certificate support
-- Manrope Variable is bundled locally through `@fontsource-variable/manrope`
-- The contact form relies on EmailJS values from `.env`
-- `index.html` owns the site title, description, canonical URL, social metadata, theme colors, and favicon reference
-- The canonical public URL is `https://buhogeji.me`; the deployment workflow is managed outside this repository
+- Dev server port is fixed to `5173` in `vite.config.ts`; `vite-plugin-mkcert` provides local HTTPS
+- DM Sans and IBM Plex Mono are bundled through `@fontsource`
+- The contact form uses the EmailJS values from `.env`; `VITE_EMAILJS_TO_EMAIL` ends up in the client
+  bundle like every `VITE_*` value
+- `index.html` owns the title, description, canonical URL, social metadata, theme colour and a
+  `<noscript>` fallback with the main links
+- The canonical public URL is `https://buhogeji.me`; deployment is managed outside this repository

@@ -23,15 +23,19 @@ Then check the affected user flows in the browser.
 
 ## Manual Checks That Matter Here
 
-- route navigation works for home, about, skills, projects, contact, and 404
-- theme toggle still updates light and dark mode correctly
-- mobile navigation opens, closes, and routes correctly
-- project case studies render screenshots, contribution details, and outbound links
-- skills capability content is available without hover or click interaction
-- contact form shows the right success or error state for the current EmailJS configuration
-- 404 and route-level error states provide working Home and Contact recovery actions
-- `/experience` resolves through the 404 route rather than a placeholder page
-- layout still holds together on mobile and desktop widths
+- tuning works by knob (click and arrow keys), arrows, FM presets (desktop), AIR register rows and the
+  optional swipe on the mobile FM dial
+- band switch keeps each band's last station; tapping the active AIR channel reprints the pass
+- ABOUT, CONTACT and GUIDE open and close; on mobile they scroll to the printout and focus its heading,
+  and "Back to radio" returns focus to the key; station stepping never scrolls
+- `?station=<id>` opens that station; `/about`, `/contact`, `/projects` and `/skills` open their panel and
+  the address becomes `/`
+- the contact form shows the missing-configuration error without credentials and keeps its draft when
+  tuning away and back
+- keyboard tab order on both layouts never lands on a hidden control
+- reduced motion: no flap spin, needle spring, paper feed or smooth scroll
+- layout at 320×568, 360×640, 390×844, 390×664, 844×390 (landscape), 1099 and 1100 wide, 1280 and
+  1440×900 has no horizontal scroll
 
 ## Testing Scope Decision
 
@@ -44,3 +48,6 @@ The testing boundary is deliberately narrow for this small personal portfolio an
 - Revisit this decision only if the user explicitly changes direction or the application grows materially beyond a static portfolio.
 
 The EmailJS success path still requires valid test credentials. Without them, verify the missing-configuration error path and the form's pending/error accessibility behavior.
+
+Layout and interaction checks can be scripted ad hoc with a local headless browser outside the
+repository; such scripts are not committed.
