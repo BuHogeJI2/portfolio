@@ -135,19 +135,7 @@ export class RadioAudio {
   }
 
   retry() {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    const generation = this.generation;
-    ctx
-      .resume()
-      .then(() => {
-        if (generation !== this.generation) return;
-        this.options.onRecover();
-        this.checkRunning();
-      })
-      .catch(() => {
-        if (generation === this.generation) this.options.onIssue();
-      });
+    this.resumeScheduling();
   }
 
   tune(band: BandId, bandChanged: boolean) {
@@ -182,25 +170,33 @@ export class RadioAudio {
   private onVisibility = () => {
     const ctx = this.ctx;
     if (!ctx || !this.fmBus) return;
-    const generation = this.generation;
     if (document.hidden) {
       window.clearInterval(this.loopTimer);
       ctx.suspend().catch(() => {});
       return;
     }
+    this.resumeScheduling();
+  };
+
+  // Shared by tab return and retry: either may follow a suspend that stopped the scheduler.
+  private resumeScheduling() {
+    const ctx = this.ctx;
+    if (!ctx || !this.fmBus) return;
+    const generation = this.generation;
     ctx
       .resume()
       .then(() => {
         if (generation !== this.generation || !this.fmBus) return;
-        // Restart from "now" instead of catching up on bars missed while hidden.
+        // Restart from "now" instead of catching up on bars missed while suspended.
         this.nextBarTime = Math.max(this.nextBarTime, ctx.currentTime + 0.1);
         this.startLoop();
         this.options.onRecover();
+        this.checkRunning();
       })
       .catch(() => {
         if (generation === this.generation) this.options.onIssue();
       });
-  };
+  }
 
   private context(): AudioContext {
     if (!this.ctx) {
