@@ -24,6 +24,14 @@ export function App() {
         </p>
       </header>
 
+      <SoundPill sound={sound} className={cx(styles.sound, 'desktop-only')} />
+
+      <main className={styles.main}>
+        <Radio radio={radio} sound={sound} />
+        <Paper radio={radio} contact={contact} />
+      </main>
+
+      {/* After main in the DOM so mobile tab order matches the visual order; desktop moves it up with grid areas. */}
       <nav className={styles.links} aria-label="Elsewhere">
         {SOCIAL_LINKS.map(link => (
           <a
@@ -37,13 +45,6 @@ export function App() {
           </a>
         ))}
       </nav>
-
-      <SoundPill sound={sound} className={cx(styles.sound, 'desktop-only')} />
-
-      <main className={styles.main}>
-        <Radio radio={radio} sound={sound} />
-        <Paper radio={radio} contact={contact} />
-      </main>
 
       <div className="visually-hidden" role="status" aria-live="polite">
         {radio.announcement}

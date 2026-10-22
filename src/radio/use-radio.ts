@@ -11,7 +11,7 @@ import { BANDS, type BandId, type PanelId } from './stations';
 
 type FocusJob = {
   target: 'output' | 'knob' | PanelId;
-  reveal: 'output' | 'radio';
+  reveal: 'output' | 'radio' | 'target';
 };
 
 const OUTPUT_HEADING = '[data-output-heading]';
@@ -39,6 +39,16 @@ function reveal(
   if (!needsScroll(top)) return;
   window.scrollTo({
     top: window.scrollY + top - REVEAL_GAP,
+    behavior: smooth ? 'smooth' : 'auto',
+  });
+}
+
+function revealCentered(element: HTMLElement | null, smooth: boolean) {
+  if (!element) return;
+  const box = element.getBoundingClientRect();
+  if (box.top >= 0 && box.bottom <= window.innerHeight) return;
+  window.scrollTo({
+    top: window.scrollY + box.top - (window.innerHeight - box.height) / 2,
     behavior: smooth ? 'smooth' : 'auto',
   });
 }
@@ -74,11 +84,6 @@ export function useRadio() {
     const smooth = !reducedMotion;
     const radio = radioRef.current;
     const paper = paperRef.current;
-    if (job.reveal === 'output') {
-      reveal(paper, smooth, top => top < 0 || top > window.innerHeight * 0.5);
-    } else {
-      reveal(radio, smooth, top => top < 0);
-    }
     const selector =
       job.target === 'output'
         ? OUTPUT_HEADING
@@ -86,7 +91,15 @@ export function useRadio() {
           ? KNOB
           : `[data-opener="${job.target}"]`;
     const root = job.target === 'output' ? paper : radio;
-    root?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+    const target = root?.querySelector<HTMLElement>(selector) ?? null;
+    if (job.reveal === 'output') {
+      reveal(paper, smooth, top => top < 0 || top > window.innerHeight * 0.5);
+    } else if (job.reveal === 'radio') {
+      reveal(radio, smooth, top => top < 0);
+    } else {
+      revealCentered(target, smooth);
+    }
+    target?.focus({ preventScroll: true });
   }, [state, navCount, reducedMotion]);
 
   const actions = {
@@ -109,7 +122,7 @@ export function useRadio() {
       dispatch({ type: 'tune', band, index });
     },
     backToDial: () => {
-      jobRef.current = { target: 'knob', reveal: 'radio' };
+      jobRef.current = { target: 'knob', reveal: 'target' };
       setNavCount(count => count + 1);
     },
   };
