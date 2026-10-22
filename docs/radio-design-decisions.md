@@ -31,7 +31,8 @@ Goals that follow from this:
   (https://sibarit.org), **ai-config** (GitHub) and **this site**.
 - The sybarite-feed cover photo shows a third party, so the site uses a typographic cover instead.
 - Links: GitHub, LinkedIn, Upwork and the CV PDF stay available everywhere.
-- The owner's email address is not published in the page. Contact goes through the existing EmailJS form.
+- No email address is shown or linked on the page. Contact goes through the existing EmailJS form. (The
+  EmailJS recipient is still part of the client bundle; see the plan's open questions.)
 - "Since 2020" describes the owner's frontend career. Do not claim that all three travel platforms started
   in 2020; that was never confirmed. "From launch" on travel tickets is confirmed.
 
@@ -106,8 +107,9 @@ button of nesilnoble.com, the OS feel of tommybiglow.com and the museum feel of 
   low-pass. The owner likes it; keep it.
 - **AIR bed**: the same chords as a calm sine pad without a beat, slightly brighter. It must be as calm
   as FM. Airport "details" are noticeable but never thrown at the listener: one quiet two-note terminal
-  chime about 3.5 s after entering AIR, and nothing recurring. An earlier version with hiss, squelch and
-  jet swells was rejected as too noisy.
+  chime about 3.5 s after entering AIR, and nothing recurring. The owner rejected an earlier version
+  with a hiss bed and squelch as too noisy. Recurring jet swells were considered for the calmer version
+  and left out on Codex's advice; the owner never heard them.
 - Both beds run in sync, so a band change is a crossfade, not a restart.
 - **Station click** (a short detent plus a soft noise sweep) is liked; it is used on both bands.
 - **Band change** adds a low mechanical "thud" of a band selector. The earlier square-wave squelch blip
@@ -168,13 +170,25 @@ The owner suggested an optional place for more text, perhaps a retro TV. Decided
 
 - A small CRT TV opens as a modal dialog from a quiet "More on TV" link on each printed output and on
   ABOUT. It never opens by itself.
-- Channels: one story per project (role, challenge, contribution, stack), an interview-style about, the
-  career timeline and the toolbox (skills).
+- Channels: one short story per project, an interview-style about, the career timeline and the toolbox
+  (skills). The text is new and concise; it reuses facts from the old site, not its generic prose, and
+  invents no per-brand roles or metrics.
+- The TV's look and content are an implementation decision (Claude, under autopilot) from the owner's
+  open suggestion, not an owner choice.
 - CRT power-on and channel-change static; reduced motion skips them. Escape or the power button closes
   it and returns focus.
 - This keeps the radio light and gives detail only to visitors who ask for it.
 
+## Old links
+
+Old routes keep their meaning: `/about` opens ABOUT, `/contact` opens CONTACT, `/projects` opens GUIDE and
+`/skills` opens the TV toolbox. The address then becomes `/`. (Implementation decision.)
+
+## Verification still outstanding
+
+- The audio mix and short Safari viewports need checks on a real iPhone. They cannot be done in this
+  environment.
+
 ## Later ideas (not decided)
 
 - A new social preview image showing the radio.
-- Real-device tuning of the audio mix and of short Safari viewports.
