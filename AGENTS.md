@@ -22,6 +22,10 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
   - Component, styling, and documentation conventions
 - `docs/testing-and-quality.md`
   - Current quality gates, missing automation, and manual verification expectations
+- `docs/radio-design-decisions.md`
+  - Design decisions for the retro radio redesign: concept, layout, sound, mobile, accessibility
+- `docs/plans/radio-redesign.md`
+  - Phased implementation plan for the radio redesign
 
 ## Source of Truth
 
