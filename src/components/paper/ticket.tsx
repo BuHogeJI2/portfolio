@@ -1,8 +1,18 @@
 import { type RadioController } from '@/radio/use-radio';
-import { BackToDial, LinkButtons, OutputHeading } from './sheet-parts';
+import {
+  BackToDial,
+  LinkButtons,
+  MoreOnTv,
+  OutputHeading,
+} from './sheet-parts';
 import styles from './paper.module.css';
 
-export function Ticket({ radio }: { radio: RadioController }) {
+type TicketProps = {
+  radio: RadioController;
+  onTv: (channelId: string) => void;
+};
+
+export function Ticket({ radio, onTv }: TicketProps) {
   const { station, actions } = radio;
 
   return (
@@ -65,6 +75,7 @@ export function Ticket({ radio }: { radio: RadioController }) {
           </div>
         </dl>
         <p className={styles.stack}>{station.stack}</p>
+        <MoreOnTv onClick={() => onTv(station.id)} />
       </div>
       <div className={styles.tear} />
       <div className={styles.stub}>

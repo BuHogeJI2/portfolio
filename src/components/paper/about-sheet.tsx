@@ -1,9 +1,14 @@
 import { cx } from '@/lib/cx';
 import { type RadioController } from '@/radio/use-radio';
-import { OutputHeading, PanelHead } from './sheet-parts';
+import { MoreOnTv, OutputHeading, PanelHead } from './sheet-parts';
 import styles from './paper.module.css';
 
-export function AboutSheet({ radio }: { radio: RadioController }) {
+type AboutSheetProps = {
+  radio: RadioController;
+  onTv: (channelId: string) => void;
+};
+
+export function AboutSheet({ radio, onTv }: AboutSheetProps) {
   return (
     <article className={cx(styles.sheet, styles.sleeve)}>
       <PanelHead kicker="ON AIR · TALK" onBack={radio.actions.closePanel} />
@@ -27,6 +32,7 @@ export function AboutSheet({ radio }: { radio: RadioController }) {
         coding agents. This radio is one of them.
       </p>
       <p className={styles.signOff}>Turn the knob.</p>
+      <MoreOnTv onClick={() => onTv('interview')} />
     </article>
   );
 }

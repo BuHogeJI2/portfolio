@@ -172,6 +172,13 @@ export class RadioAudio {
     this.paperFeed(PAPER_DELAY_PANEL);
   }
 
+  tvStatic() {
+    if (!this.fmBus) return;
+    this.context();
+    this.cancelEffects();
+    this.noiseBurst(6000, 2500, 0.28, 0.06, 0.8, 0, 'highpass');
+  }
+
   private onVisibility = () => {
     const ctx = this.ctx;
     if (!ctx || !this.fmBus) return;

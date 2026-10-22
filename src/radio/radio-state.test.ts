@@ -3,6 +3,7 @@ import {
   currentStation,
   initialRadioState,
   legacyPanel,
+  legacyTvChannel,
   radioReducer,
   stationSearch,
   type RadioState,
@@ -114,7 +115,12 @@ describe('legacy paths', () => {
     expect(initialRadioState('', '/about').panel).toBe('about');
     expect(initialRadioState('', '/Contact/').panel).toBe('contact');
     expect(initialRadioState('', '/projects').panel).toBe('guide');
-    expect(initialRadioState('', '/skills').panel).toBe('guide');
+  });
+
+  it('sends the old skills page to the TV toolbox', () => {
+    expect(legacyTvChannel('/skills/')).toBe('toolbox');
+    expect(initialRadioState('', '/skills').panel).toBeNull();
+    expect(legacyTvChannel('/about')).toBeNull();
   });
 
   it('ignores other paths', () => {

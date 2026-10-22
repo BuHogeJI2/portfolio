@@ -171,6 +171,44 @@
   color: var(--ink);
 }
 
+.tv {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.tv:hover {
+  color: var(--amber-deep);
+}
+
+.tvIcon {
+  position: relative;
+  width: 26px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: 5px / 6px;
+}
+
+.tvIcon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  width: 10px;
+  height: 6px;
+  margin-left: -5px;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: skewX(-30deg) rotate(-45deg);
+  transform-origin: bottom left;
+}
+
 .panelHead {
   display: flex;
   justify-content: space-between;

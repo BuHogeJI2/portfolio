@@ -51,6 +51,15 @@ export function BackToDial({ onClick }: { onClick: () => void }) {
   );
 }
 
+export function MoreOnTv({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className={styles.tv} onClick={onClick}>
+      <span className={styles.tvIcon} aria-hidden="true" />
+      More on TV
+    </button>
+  );
+}
+
 export function PanelHead({
   kicker,
   onBack,

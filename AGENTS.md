@@ -33,6 +33,8 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
 - Station content and radio state: `src/radio/`
 - Radio cabinet components: `src/components/radio/`
 - Printed outputs (sleeve, boarding pass, panels): `src/components/paper/`
+- Retro TV and its channel content: `src/components/tv/`, `src/tv/`
+- Synthesized sound: `src/audio/`
 - Global tokens and reset: `src/styles/global.css`
 - Static assets: `public/`
 
@@ -54,6 +56,6 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
 ## Current Product State
 
 - One page: a retro radio with FM · PERSONAL and AIR · TRAVEL bands, see `docs/radio-design-decisions.md`
-- No router; the station lives in `?station=`, and old paths (`/about`, `/contact`, `/projects`, `/skills`) open the matching panel
+- No router; the station lives in `?station=`, and old paths (`/about`, `/contact`, `/projects`, `/skills`) open the matching panel or TV channel
 - Render failures show the "No signal" screen from `src/components/page/error-boundary.tsx`
 - The radio depends on static assets in `public/` for project screenshots, the profile photo and the CV

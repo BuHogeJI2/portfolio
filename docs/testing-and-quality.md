@@ -5,7 +5,7 @@
 - Available scripts: `yarn dev`, `yarn build`, `yarn preview`, `yarn lint`, `yarn typecheck`, `yarn test`
 - ESLint provides the repository lint gate
 - TypeScript runs in no-emit mode as the typecheck gate
-- Vitest runs unit tests for pure logic only; today that is the radio state model in `src/radio/radio-state.test.ts` (tuning rules, band memory, panels, station URL) and station data constraints
+- Vitest runs unit tests for pure logic only; today that is the radio state model in `src/radio/radio-state.test.ts` (tuning rules, band memory, panels, station URL, legacy paths) plus station and TV channel data constraints
 - There is no CI pipeline documented in the repository
 
 ## Minimum Verification For Changes
@@ -33,7 +33,9 @@ Then check the affected user flows in the browser.
 - the contact form shows the missing-configuration error without credentials and keeps its draft when
   tuning away and back
 - keyboard tab order on both layouts never lands on a hidden control
-- reduced motion: no flap spin, needle spring, paper feed or smooth scroll
+- the TV opens from "More on TV" on each printout and from ABOUT, focuses the channel title, changes
+  channels by buttons and arrow keys, closes with Escape or POWER OFF and returns focus to the opener
+- reduced motion: no flap spin, needle spring, paper feed, smooth scroll or CRT power-on
 - sound: starts only from SOUND; rapid tuning does not stack effects; band switch crossfades; mute
   during the pending AIR chime is silent; hiding the tab suspends audio and showing it resumes without a
   burst of missed bars; muting while a resume is pending leaves nothing scheduled; on a real iPhone,

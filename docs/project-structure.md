@@ -23,7 +23,8 @@ and `StrictMode`.
 
 There is no router. The tuned station lives in `?station=<id>` (written with `history.replaceState`
 after the first tune). Paths of the previous site open the matching panel and are then normalized to `/`:
-`/about` → ABOUT, `/contact` → CONTACT, `/projects` and `/skills` → GUIDE. The host must serve
+`/about` → ABOUT, `/contact` → CONTACT, `/projects` → GUIDE, and `/skills` opens the TV on the toolbox
+channel. The host must serve
 `index.html` for unknown paths.
 
 ## Directory Map
@@ -61,6 +62,13 @@ The printed outputs. `paper.tsx` picks the sheet and remounts it on every print 
 replays. Sheets: `sleeve.tsx` (FM project), `ticket.tsx` (AIR boarding pass), `about-sheet.tsx`,
 `contact-sheet.tsx` (EmailJS form and links), `guide-sheet.tsx`. `station-art.tsx` draws the small
 project mock-ups; `sheet-parts.tsx` holds shared pieces.
+
+### `src/components/tv` and `src/tv`
+
+The retro TV for visitors who want to read more. `retro-tv.tsx` is a modal `<dialog>` (focus trap,
+Escape, focus return) with a CRT screen and a channel panel; arrow keys and Page Up/Down change channels.
+`src/tv/tv-channels.ts` holds the content: interview, timeline, toolbox and one short story per station.
+Every printout has a "More on TV" button for its station; ABOUT opens the interview.
 
 ### `src/components/page`
 

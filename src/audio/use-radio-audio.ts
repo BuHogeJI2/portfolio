@@ -54,7 +54,11 @@ export function useRadioAudio(state: RadioState) {
     setIssue(false);
   };
 
-  return { on, issue, toggle };
+  const tvStatic = () => {
+    if (on) engineRef.current?.tvStatic();
+  };
+
+  return { on, issue, toggle, tvStatic };
 }
 
 export type RadioSound = ReturnType<typeof useRadioAudio>;

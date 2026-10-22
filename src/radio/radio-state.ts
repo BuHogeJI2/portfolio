@@ -26,7 +26,11 @@ const LEGACY_PANELS: Record<string, PanelId> = {
   '/about': 'about',
   '/contact': 'contact',
   '/projects': 'guide',
-  '/skills': 'guide',
+};
+
+// The old skills page now lives on the TV's toolbox channel.
+const LEGACY_TV_CHANNELS: Record<string, string> = {
+  '/skills': 'toolbox',
 };
 
 function wrap(index: number, length: number): number {
@@ -110,7 +114,14 @@ export function stationSearch(state: RadioState, search: string): string {
   return `?${params.toString()}`;
 }
 
+function normalizePath(pathname: string): string {
+  return pathname.toLowerCase().replace(/\/+$/, '');
+}
+
 export function legacyPanel(pathname: string): PanelId | null {
-  const path = pathname.toLowerCase().replace(/\/+$/, '');
-  return LEGACY_PANELS[path] ?? null;
+  return LEGACY_PANELS[normalizePath(pathname)] ?? null;
+}
+
+export function legacyTvChannel(pathname: string): string | null {
+  return LEGACY_TV_CHANNELS[normalizePath(pathname)] ?? null;
 }

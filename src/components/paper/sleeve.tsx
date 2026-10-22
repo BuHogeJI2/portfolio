@@ -1,10 +1,21 @@
 import { cx } from '@/lib/cx';
 import { type RadioController } from '@/radio/use-radio';
-import { BackToDial, LinkButtons, OutputHeading, Static } from './sheet-parts';
+import {
+  BackToDial,
+  LinkButtons,
+  MoreOnTv,
+  OutputHeading,
+  Static,
+} from './sheet-parts';
 import { StationArt } from './station-art';
 import styles from './paper.module.css';
 
-export function Sleeve({ radio }: { radio: RadioController }) {
+type SleeveProps = {
+  radio: RadioController;
+  onTv: (channelId: string) => void;
+};
+
+export function Sleeve({ radio, onTv }: SleeveProps) {
   const { station, actions } = radio;
 
   return (
@@ -18,6 +29,7 @@ export function Sleeve({ radio }: { radio: RadioController }) {
       </div>
       <LinkButtons links={station.links} />
       <p className={styles.stack}>{station.stack}</p>
+      <MoreOnTv onClick={() => onTv(station.id)} />
       <BackToDial onClick={actions.backToDial} />
     </article>
   );
