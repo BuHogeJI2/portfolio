@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { type ContactForm } from '@/contact/use-contact-form';
 import { type RadioController } from '@/radio/use-radio';
 import { AboutSheet } from './about-sheet';
@@ -22,6 +23,11 @@ export function Paper({ radio, contact, onTv }: PaperProps) {
       : !state.panel && station.band === 'fm'
         ? styles.settle
         : styles.feed;
+
+  // On short desktop windows the paper column scrolls by itself; each new sheet starts at its top.
+  useLayoutEffect(() => {
+    paperRef.current?.scrollTo({ top: 0 });
+  }, [state.printCount, paperRef]);
 
   return (
     <section ref={paperRef} className={styles.paper} aria-label="Printout">
