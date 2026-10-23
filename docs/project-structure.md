@@ -69,7 +69,9 @@ project mock-ups; `sheet-parts.tsx` holds shared pieces.
 The retro TV for visitors who want to read more. `retro-tv.tsx` is a modal `<dialog>` (focus trap,
 Escape, focus return) with a CRT screen and a channel panel; Left and Right arrows change channels
 (Page Up/Down stay free for reading long stories).
-`src/tv/tv-channels.ts` holds the content: interview, timeline, toolbox and one short story per station.
+POWER OFF and Escape play a CRT switch-off before the dialog closes.
+`src/tv/tv-channels.ts` holds the content: interview, timeline, toolbox and one short story per station,
+grouped as ABOUT ME, CLIENT WORK and PET PROJECTS, with a picture block where it helps.
 Every printout has a "More on TV" button for its station; ABOUT opens the interview.
 
 ### `src/components/page`

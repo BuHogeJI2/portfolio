@@ -1,19 +1,47 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type AnimationEvent,
+  type KeyboardEvent,
+  type SyntheticEvent,
+} from 'react';
+import { StationArt } from '@/components/paper/station-art';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { cx } from '@/lib/cx';
-import { channelIndex, TV_CHANNELS, type TvBlock } from '@/tv/tv-channels';
+import {
+  channelIndex,
+  TV_CHANNELS,
+  TV_GROUPS,
+  type TvBlock,
+} from '@/tv/tv-channels';
 import styles from './retro-tv.module.css';
 
 type RetroTvProps = {
   channelId: string | null;
   onChannel: (id: string) => void;
+  onPowerOff: () => void;
   onClose: () => void;
 };
 
-export function RetroTv({ channelId, onChannel, onClose }: RetroTvProps) {
+const POWER_OFF_ANIMATION = 'crt-off';
+// Closes the set even if the animation never reports its end (hidden tab, no layout).
+const POWER_OFF_FALLBACK_MS = 800;
+
+export function RetroTv({
+  channelId,
+  onChannel,
+  onPowerOff,
+  onClose,
+}: RetroTvProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const reducedMotion = useReducedMotion();
+  const [closing, setClosing] = useState(false);
   const index = channelIndex(channelId ?? '');
   const channel = TV_CHANNELS[index];
+  const group = TV_GROUPS.find(item => item.id === channel.group);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -38,9 +66,50 @@ export function RetroTv({ channelId, onChannel, onClose }: RetroTvProps) {
     }
   }, [channelId, titleId]);
 
+  useEffect(() => {
+    if (!closing) return;
+    const timer = window.setTimeout(
+      () => dialogRef.current?.close(),
+      POWER_OFF_FALLBACK_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [closing]);
+
+  // POWER OFF and Escape both come here; the dialog stays open, with its focus, until the picture is gone.
+  const requestClose = () => {
+    const dialog = dialogRef.current;
+    if (closing || !dialog?.open) return;
+    onPowerOff();
+    if (reducedMotion) dialog.close();
+    else setClosing(true);
+  };
+
+  const onCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    event.preventDefault();
+    requestClose();
+  };
+
+  const onScreenAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
+    if (
+      event.target === event.currentTarget &&
+      event.animationName.includes(POWER_OFF_ANIMATION)
+    ) {
+      dialogRef.current?.close();
+    }
+  };
+
+  const onDialogClose = () => {
+    setClosing(false);
+    onClose();
+  };
+
+  const tune = (id: string) => {
+    if (!closing && id !== channel.id) onChannel(id);
+  };
+
   const zap = (delta: number) => {
     const next = (index + delta + TV_CHANNELS.length) % TV_CHANNELS.length;
-    onChannel(TV_CHANNELS[next].id);
+    tune(TV_CHANNELS[next].id);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
@@ -59,13 +128,18 @@ export function RetroTv({ channelId, onChannel, onClose }: RetroTvProps) {
       ref={dialogRef}
       className={styles.dialog}
       aria-labelledby={titleId}
-      onClose={onClose}
+      onCancel={onCancel}
+      onClose={onDialogClose}
       onKeyDown={onKeyDown}
     >
       {channelId && (
-        <div className={styles.set}>
+        <div className={styles.set} data-closing={closing || undefined}>
           <div className={styles.tube}>
-            <div key={channel.id} className={styles.screen}>
+            <div
+              key={channel.id}
+              className={styles.screen}
+              onAnimationEnd={onScreenAnimationEnd}
+            >
               <p className={styles.channelTag}>
                 CH {String(index + 1).padStart(2, '0')} · {channel.name}
               </p>
@@ -83,7 +157,12 @@ export function RetroTv({ channelId, onChannel, onClose }: RetroTvProps) {
           </div>
 
           <div className={styles.panel}>
-            <p className={styles.brand}>BUHOGEJI · TELE</p>
+            <div className={styles.panelHead}>
+              <p className={styles.brand}>BUHOGEJI · TELE</p>
+              <p className={styles.nowGroup} aria-hidden="true">
+                {group?.title}
+              </p>
+            </div>
             <div className={styles.zapper}>
               <button
                 type="button"
@@ -105,28 +184,48 @@ export function RetroTv({ channelId, onChannel, onClose }: RetroTvProps) {
                 ›
               </button>
             </div>
-            <ul className={styles.channels} aria-label="Channels">
-              {TV_CHANNELS.map((item, i) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className={cx(styles.channel, i === index && styles.on)}
-                    aria-current={i === index ? 'true' : undefined}
-                    aria-label={`Channel ${i + 1}: ${item.title}`}
-                    onClick={() => onChannel(item.id)}
-                  >
-                    <span className={styles.channelNumber}>
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span className={styles.channelName}>{item.name}</span>
-                  </button>
-                </li>
+            <div className={styles.channels}>
+              {TV_GROUPS.map(item => (
+                <section
+                  key={item.id}
+                  className={styles.channelGroup}
+                  aria-label={item.title}
+                >
+                  <p className={styles.groupLabel} aria-hidden="true">
+                    {item.title}
+                  </p>
+                  <ul className={styles.channelList}>
+                    {TV_CHANNELS.map((option, i) =>
+                      option.group === item.id ? (
+                        <li key={option.id}>
+                          <button
+                            type="button"
+                            className={cx(
+                              styles.channel,
+                              i === index && styles.on,
+                            )}
+                            aria-current={i === index ? 'true' : undefined}
+                            aria-label={`Channel ${i + 1}: ${option.title}`}
+                            onClick={() => tune(option.id)}
+                          >
+                            <span className={styles.channelNumber}>
+                              {String(i + 1).padStart(2, '0')}
+                            </span>
+                            <span className={styles.channelName}>
+                              {option.name}
+                            </span>
+                          </button>
+                        </li>
+                      ) : null,
+                    )}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
             <button
               type="button"
               className={styles.power}
-              onClick={() => dialogRef.current?.close()}
+              onClick={requestClose}
             >
               <span className={styles.powerLamp} aria-hidden="true" />
               POWER OFF
@@ -140,6 +239,24 @@ export function RetroTv({ channelId, onChannel, onClose }: RetroTvProps) {
 
 function Block({ block }: { block: TvBlock }) {
   switch (block.type) {
+    case 'image':
+      return (
+        <div className={cx(styles.picture, block.portrait && styles.portrait)}>
+          <img
+            src={block.image.src}
+            width={block.image.width}
+            height={block.image.height}
+            alt={block.image.alt}
+            decoding="async"
+          />
+        </div>
+      );
+    case 'art':
+      return (
+        <div className={cx(styles.picture, styles.art)}>
+          <StationArt kind={block.kind} />
+        </div>
+      );
     case 'qa':
       return (
         <div className={styles.qa}>

@@ -92,6 +92,12 @@
   animation: static-burst 0.3s steps(4);
 }
 
+/* Only the picture collapses, to a bright line and then a dot; the bezel and controls stay. */
+.set[data-closing] .screen {
+  overflow: hidden;
+  animation: crt-off 0.45s ease-in forwards;
+}
+
 .channelTag {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -105,6 +111,31 @@
   font-size: 30px;
   line-height: 1.05;
   letter-spacing: -0.02em;
+}
+
+.picture {
+  max-width: 560px;
+  overflow: hidden;
+  border: 2px solid rgb(243 228 200 / 0.25);
+  border-radius: 8px;
+  background: var(--ink);
+}
+
+.picture img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  object-position: top left;
+  filter: sepia(0.3) saturate(0.85) contrast(1.05);
+}
+
+.picture.portrait {
+  width: 140px;
+}
+
+.picture.art {
+  height: 190px;
+  text-shadow: none;
 }
 
 .blocks {
@@ -231,8 +262,22 @@
     inset 0 -3px 0 var(--face-low);
 }
 
-.brand {
+.panelHead {
   grid-area: brand;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nowGroup {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+
+.brand {
   font-family: var(--font-mono);
   font-weight: 600;
   font-size: 11px;
@@ -278,13 +323,33 @@
 .channels {
   grid-area: channels;
   display: flex;
-  gap: 6px;
+  gap: 14px;
   min-width: 0;
-  margin: 0;
   padding: 2px 2px 6px;
   overflow-x: auto;
-  list-style: none;
   scrollbar-width: none;
+}
+
+.channelGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.groupLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--face-label);
+  white-space: nowrap;
+}
+
+.channelList {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .channels::-webkit-scrollbar {
@@ -363,6 +428,25 @@
   }
 }
 
+@keyframes crt-off {
+  0% {
+    transform: none;
+    background-color: transparent;
+  }
+  40% {
+    transform: scale(1, 0.006);
+    background-color: var(--phosphor);
+  }
+  80% {
+    transform: scale(0.03, 0.006);
+    background-color: var(--phosphor);
+  }
+  100% {
+    transform: scale(0, 0);
+    background-color: var(--phosphor);
+  }
+}
+
 @keyframes static-burst {
   0% {
     opacity: 0.9;
@@ -423,12 +507,24 @@
     justify-content: space-between;
   }
 
+  .nowGroup {
+    display: none;
+  }
+
   .channels {
     flex-direction: column;
     flex: 1 1 auto;
     overflow-y: auto;
     overflow-x: visible;
     padding: 2px 2px 8px;
+  }
+
+  .groupLabel {
+    font-size: 11px;
+  }
+
+  .channelList {
+    flex-direction: column;
   }
 
   .channel {
@@ -457,6 +553,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tube,
+  .set[data-closing] .screen,
   .flash {
     animation: none;
   }

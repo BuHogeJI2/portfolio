@@ -163,11 +163,34 @@ export class RadioAudio {
     else this.sleeveDown(PAPER_DELAY_PANEL);
   }
 
-  tvStatic() {
+  // An old set: a relay thunk and a short degauss hum, then the picture fizzes in.
+  tvOn() {
     if (!this.fmBus) return;
     this.context();
     this.cancelEffects();
-    this.noiseBurst(6000, 2500, 0.28, 0.06, 0.8, 0, 'highpass');
+    this.noiseBurst(260, 110, 0.09, 0.4, 0.7, 0, 'lowpass');
+    this.tone('sawtooth', 58, 52, 0.7, 0.07, 0.03, 260);
+    this.noiseBurst(3800, 2600, 0.35, 0.05, 0.6, 0.12);
+  }
+
+  // The power switch click, a dry relay drop and a short fading static tail.
+  tvOff() {
+    if (!this.fmBus) return;
+    this.context();
+    this.cancelEffects();
+    this.noiseBurst(2600, 2200, 0.02, 0.3, 5);
+    this.noiseBurst(220, 100, 0.08, 0.35, 0.7, 0.03, 'lowpass');
+    this.noiseBurst(3200, 1400, 0.22, 0.05, 0.6, 0.05);
+  }
+
+  // A rotary channel selector: one mechanical clunk, then a burst of static between channels.
+  tvChannel() {
+    if (!this.fmBus) return;
+    this.context();
+    this.cancelEffects();
+    this.noiseBurst(1800, 1200, 0.018, 0.32, 4);
+    this.noiseBurst(320, 140, 0.07, 0.3, 0.7, 0.008, 'lowpass');
+    this.noiseBurst(4200, 3000, 0.18, 0.09, 0.5, 0.04);
   }
 
   private onVisibility = () => {
@@ -408,6 +431,37 @@ export class RadioAudio {
     this.effects.push(source);
     source.onended = () => {
       this.effects = this.effects.filter(effect => effect !== source);
+    };
+  }
+
+  private tone(
+    type: OscillatorType,
+    from: number,
+    to: number,
+    duration: number,
+    volume: number,
+    delay: number,
+    lowpass: number,
+  ) {
+    const ctx = this.context();
+    const start = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, start);
+    osc.frequency.exponentialRampToValueAtTime(to, start + duration);
+    filter.type = 'lowpass';
+    filter.frequency.value = lowpass;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(volume, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(filter).connect(gain).connect(this.effectsBus());
+    osc.start(start);
+    osc.stop(start + duration + 0.05);
+    this.effects.push(osc);
+    osc.onended = () => {
+      this.effects = this.effects.filter(effect => effect !== osc);
     };
   }
 

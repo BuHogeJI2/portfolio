@@ -1,6 +1,15 @@
-import { BANDS, type StationLink } from '@/radio/stations';
+import {
+  BANDS,
+  type StationImage,
+  type StationKind,
+  type StationLink,
+} from '@/radio/stations';
+
+export type TvGroupId = 'about' | 'work' | 'pet';
 
 export type TvBlock =
+  | { type: 'image'; image: StationImage; portrait?: boolean }
+  | { type: 'art'; kind: StationKind }
   | { type: 'qa'; question: string; answer: string }
   | { type: 'entry'; label: string; title: string; text: string }
   | { type: 'group'; title: string; items: string[] }
@@ -10,10 +19,18 @@ export type TvBlock =
 
 export type TvChannel = {
   id: string;
+  group: TvGroupId;
   name: string;
   title: string;
   blocks: TvBlock[];
 };
+
+/** Channel groups in the order they appear on the set; the titles match the radio's band legends. */
+export const TV_GROUPS: Array<{ id: TvGroupId; title: string }> = [
+  { id: 'about', title: 'ABOUT ME' },
+  { id: 'work', title: BANDS.air.category },
+  { id: 'pet', title: BANDS.fm.category },
+];
 
 const travelFacts: Array<[string, string]> = [
   ['ON BOARD', 'From launch'],
@@ -28,19 +45,31 @@ const travelFacts: Array<[string, string]> = [
 const sharedPlatform =
   'Hotelplan, Migros-Ferien and Travelhouse run on one shared stack and component tooling.';
 
-function stationLinks(id: string): StationLink[] {
-  const station = Object.values(BANDS)
+function findStation(id: string) {
+  return Object.values(BANDS)
     .flatMap(band => band.stations)
     .find(candidate => candidate.id === id);
-  return station?.links ?? [];
+}
+
+function stationLinks(id: string): StationLink[] {
+  return findStation(id)?.links ?? [];
+}
+
+function stationPicture(id: string): TvBlock[] {
+  const station = findStation(id);
+  if (!station) return [];
+  if (station.image) return [{ type: 'image', image: station.image }];
+  return [{ type: 'art', kind: station.kind }];
 }
 
 const personalChannels: TvChannel[] = [
   {
     id: 'prompt-helper',
+    group: 'pet',
     name: 'PROMPT',
     title: 'prompt-helper',
     blocks: [
+      ...stationPicture('prompt-helper'),
       {
         type: 'text',
         text: 'A small app for writing prompts for AI tools. You build a prompt from structured tags and copy the result. Everything works from the keyboard.',
@@ -54,9 +83,11 @@ const personalChannels: TvChannel[] = [
   },
   {
     id: 'sybarite-feed',
+    group: 'pet',
     name: 'SYBARITE',
     title: 'sybarite-feed',
     blocks: [
+      ...stationPicture('sybarite-feed'),
       {
         type: 'text',
         text: 'A YouTube lecture channel, delivered as a podcast feed you can follow in any podcast app. The lectures are in Russian.',
@@ -67,9 +98,11 @@ const personalChannels: TvChannel[] = [
   },
   {
     id: 'ai-config',
+    group: 'pet',
     name: 'AI-CONFIG',
     title: 'ai-config',
     blocks: [
+      ...stationPicture('ai-config'),
       {
         type: 'text',
         text: 'One repository with the skills and instructions I use with Claude Code and Codex, installed into both from the same source.',
@@ -85,9 +118,11 @@ const personalChannels: TvChannel[] = [
   },
   {
     id: 'this-site',
+    group: 'pet',
     name: 'THIS SITE',
     title: 'This site',
     blocks: [
+      ...stationPicture('this-site'),
       {
         type: 'text',
         text: 'A radio instead of a CV. Every sound is synthesized in the browser with Web Audio; there are no audio files. The flap boards, the needle and the printing paper are plain CSS.',
@@ -106,9 +141,11 @@ const personalChannels: TvChannel[] = [
 const travelChannels: TvChannel[] = [
   {
     id: 'hotelplan',
+    group: 'work',
     name: 'HOTELPLAN',
     title: 'Hotelplan',
     blocks: [
+      ...stationPicture('hotelplan'),
       {
         type: 'text',
         text: 'The consumer site of a long-standing Swiss tour operator: package holidays, flights, hotels, transfers and extras. Destinations, dates, transport and rooms have to stay easy to compare, also on a phone.',
@@ -120,9 +157,11 @@ const travelChannels: TvChannel[] = [
   },
   {
     id: 'migros-ferien',
+    group: 'work',
     name: 'MIGROS-FERIEN',
     title: 'Migros-Ferien',
     blocks: [
+      ...stationPicture('migros-ferien'),
       {
         type: 'text',
         text: 'A Swiss travel portal for package holidays, flights and hotels. A broad holiday offer that has to stay simple to search and compare.',
@@ -134,9 +173,11 @@ const travelChannels: TvChannel[] = [
   },
   {
     id: 'travelhouse',
+    group: 'work',
     name: 'TRAVELHOUSE',
     title: 'Travelhouse',
     blocks: [
+      ...stationPicture('travelhouse'),
       {
         type: 'text',
         text: 'Holidays, flights, hotels and rental cars for destinations worldwide. A wide range of products organized into paths that stay readable.',
@@ -151,9 +192,20 @@ const travelChannels: TvChannel[] = [
 export const TV_CHANNELS: TvChannel[] = [
   {
     id: 'interview',
+    group: 'about',
     name: 'INTERVIEW',
     title: 'The long interview',
     blocks: [
+      {
+        type: 'image',
+        portrait: true,
+        image: {
+          src: '/images/photos/d_demidovich_profile.webp',
+          width: 1122,
+          height: 1402,
+          alt: 'Dmitry Demidovich',
+        },
+      },
       {
         type: 'qa',
         question: 'What do you build?',
@@ -182,6 +234,7 @@ export const TV_CHANNELS: TvChannel[] = [
   },
   {
     id: 'timeline',
+    group: 'about',
     name: 'TIMELINE',
     title: 'Timeline',
     blocks: [
@@ -207,6 +260,7 @@ export const TV_CHANNELS: TvChannel[] = [
   },
   {
     id: 'toolbox',
+    group: 'about',
     name: 'TOOLBOX',
     title: 'Toolbox',
     blocks: [

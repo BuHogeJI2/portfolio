@@ -20,7 +20,8 @@ export function App() {
   );
 
   const tuneTv = (channelId: string) => {
-    sound.tvStatic();
+    if (tvChannel) sound.tv.channel();
+    else sound.tv.on();
     setTvChannel(channelId);
   };
 
@@ -60,6 +61,7 @@ export function App() {
       <RetroTv
         channelId={tvChannel}
         onChannel={tuneTv}
+        onPowerOff={sound.tv.off}
         onClose={() => setTvChannel(null)}
       />
 

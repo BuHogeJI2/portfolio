@@ -205,6 +205,22 @@ The owner suggested an optional place for more text, perhaps a retro TV. Decided
   open suggestion, not an owner choice.
 - CRT power-on and channel-change static; reduced motion skips them. Escape or the power button closes
   it and returns focus.
+- The owner liked the TV and asked for changes after the first local check:
+  - **Power off is animated**: only the picture collapses to a bright line, then a dot (about 0.45 s);
+    the bezel and controls stay. Escape and POWER OFF share one path; the dialog and its focus stay
+    until the animation ends (with a fallback timer), and channel changes are ignored meanwhile.
+    Reduced motion closes at once.
+  - **Separate TV sounds**, only when SOUND is on: power on = relay thunk, short degauss hum and the
+    picture fizzing in; power off = switch click, relay drop and a short static tail; channel change =
+    one rotary clunk and a burst of static. The earlier channel sound (thin high-pass hiss) was
+    rejected. The radio bed is not ducked yet; listen to the new cues against it first.
+  - **Channels are grouped** by the site's sections: ABOUT ME (interview, timeline, toolbox),
+    CLIENT WORK (3), PET PROJECTS (4). On desktop the list has group headings; on mobile the strip
+    has a label over each group and the current group is shown in the panel header, so it stays
+    visible when the strip is scrolled.
+  - **Pictures**: one per channel where it helps. Client work shows the homepage screenshot (to be
+    replaced by feature captures later), pet projects reuse the mock-ups from their sleeves, the
+    interview shows the profile photo. Timeline and toolbox stay text.
 - This keeps the radio light and gives detail only to visitors who ask for it.
 
 ## Old links
