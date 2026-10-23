@@ -55,7 +55,7 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
 
 ## Current Product State
 
-- One page: a retro radio with FM · PERSONAL and AIR · TRAVEL bands, see `docs/radio-design-decisions.md`
+- One page: a retro radio with FM · PET PROJECTS and AIR · CLIENT WORK bands; the ABOUT panel is open on the first visit, see `docs/radio-design-decisions.md`
 - No router; the station lives in `?station=`, and old paths (`/about`, `/contact`, `/projects`, `/skills`) open the matching panel or TV channel
 - Render failures show the "No signal" screen from `src/components/page/error-boundary.tsx`
 - The radio depends on static assets in `public/` for project screenshots, the profile photo and the CV

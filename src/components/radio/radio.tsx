@@ -19,7 +19,12 @@ export function Radio({ radio, sound }: RadioProps) {
   const index = state.selected[state.band];
   const count = band.stations.length;
   const knobAngle = -KNOB_SWEEP / 2 + (index / (count - 1)) * KNOB_SWEEP;
-  const zoneMode = state.panel ? 'panel' : state.band;
+  const onStation = !state.panel;
+  const zoneMode = onStation ? state.band : 'panel';
+  const previousLabel = onStation
+    ? 'Previous station'
+    : `Tune in to ${station.title}`;
+  const nextLabel = onStation ? 'Next station' : `Tune in to ${station.title}`;
 
   const onKnobKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
@@ -34,16 +39,6 @@ export function Radio({ radio, sound }: RadioProps) {
 
   return (
     <section ref={radioRef} className={styles.radio} aria-label="Radio">
-      <div className={styles.rimLabel}>
-        <span>PROGRAM</span>
-        {sound.on && (
-          <span className={cx(styles.soundHint, 'mobile-only')}>
-            {sound.issue
-              ? 'Sound blocked. Tap SOUND to retry.'
-              : 'No sound? Check volume / Silent mode'}
-          </span>
-        )}
-      </div>
       <div className={styles.rim}>
         <span className={styles.rimBase} />
         {PANEL_IDS.map(id => (
@@ -55,10 +50,7 @@ export function Radio({ radio, sound }: RadioProps) {
             aria-pressed={state.panel === id}
             onClick={() => actions.togglePanel(id)}
           >
-            <span className={styles.rimTitle}>
-              {PANELS[id].title.toUpperCase()}
-            </span>
-            <span className={styles.rimHint}>{PANELS[id].hint}</span>
+            {PANELS[id].title.toUpperCase()}
           </button>
         ))}
         <button
@@ -67,32 +59,32 @@ export function Radio({ radio, sound }: RadioProps) {
           aria-pressed={sound.on}
           onClick={sound.toggle}
         >
-          <span className={styles.rimTitle}>
-            <Equalizer playing={sound.on && !sound.issue} />
-            SOUND
-          </span>
-          <span className={styles.rimHint}>
-            {sound.on ? (sound.issue ? 'retry' : 'on') : 'off'}
-          </span>
+          <Equalizer playing={sound.on && !sound.issue} />
+          {sound.on && sound.issue ? 'RETRY' : 'SOUND'}
         </button>
       </div>
-
       <div className={styles.receiver}>
         <div className={styles.face}>
           <div className={styles.bands}>
             <span className={cx(styles.faceLabel, 'desktop-only')}>BAND</span>
-            {BAND_IDS.map(id => (
-              <button
-                key={id}
-                type="button"
-                className={cx(styles.band, state.band === id && styles.on)}
-                aria-pressed={state.band === id}
-                onClick={() => actions.switchBand(id)}
-              >
-                <span className={styles.lamp} />
-                {BANDS[id].label}
-              </button>
-            ))}
+            {BAND_IDS.map(id => {
+              const on = onStation && state.band === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={cx(styles.band, on && styles.on)}
+                  aria-pressed={on}
+                  onClick={() => actions.switchBand(id)}
+                >
+                  <span className={styles.bandCap}>
+                    <span className={styles.lamp} />
+                    {BANDS[id].name}
+                  </span>
+                  <span className={styles.legend}>{BANDS[id].category}</span>
+                </button>
+              );
+            })}
             <span
               className={cx(styles.faceLabel, styles.model, 'desktop-only')}
             >
@@ -113,7 +105,7 @@ export function Radio({ radio, sound }: RadioProps) {
             </div>
           </div>
 
-          {state.band === 'fm' && (
+          {onStation && state.band === 'fm' && (
             <div className={cx(styles.presets, 'desktop-only')}>
               {band.stations.map((preset, i) => (
                 <button
@@ -137,7 +129,7 @@ export function Radio({ radio, sound }: RadioProps) {
             <button
               type="button"
               className={styles.arrow}
-              aria-label="Previous station"
+              aria-label={previousLabel}
               onClick={() => actions.step(-1)}
             >
               <ArrowIcon direction="left" />
@@ -147,7 +139,11 @@ export function Radio({ radio, sound }: RadioProps) {
               data-knob
               className={styles.knob}
               style={{ transform: `rotate(${knobAngle}deg)` }}
-              aria-label={`Tuning knob, now ${station.title}. Press for the next station or use arrow keys.`}
+              aria-label={
+                onStation
+                  ? `Tuning knob, now ${station.title}. Press for the next station or use arrow keys.`
+                  : `Tuning knob. Press to tune in to ${station.title}.`
+              }
               onClick={() => actions.step(1)}
               onKeyDown={onKnobKey}
             >
@@ -157,7 +153,7 @@ export function Radio({ radio, sound }: RadioProps) {
             <button
               type="button"
               className={styles.arrow}
-              aria-label="Next station"
+              aria-label={nextLabel}
               onClick={() => actions.step(1)}
             >
               <ArrowIcon direction="right" />
@@ -170,6 +166,13 @@ export function Radio({ radio, sound }: RadioProps) {
               <br />← →
             </span>
           </div>
+          {sound.on && (
+            <p className={cx(styles.soundHint, 'mobile-only')}>
+              {sound.issue
+                ? 'Sound blocked. Tap RETRY.'
+                : 'No sound? Check volume / Silent mode'}
+            </p>
+          )}
         </div>
         <span className={styles.slot} aria-hidden="true" />
       </div>

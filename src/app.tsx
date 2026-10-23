@@ -30,8 +30,8 @@ export function App() {
         <p className={styles.kicker}>BUHOGEJI FM / AIR · ON AIR SINCE 2020</p>
         <h1 className={styles.name}>Dmitry Demidovich</h1>
         <p className={styles.tagline}>
-          Frontend engineer. Travel platforms on one band, my own tools on the
-          other.
+          Frontend engineer. Client work on Swiss travel platforms, and a few
+          pet projects.
         </p>
       </header>
 

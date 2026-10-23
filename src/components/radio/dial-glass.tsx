@@ -1,6 +1,12 @@
 import { useRef, type PointerEvent } from 'react';
 import { cx } from '@/lib/cx';
-import { dialPercent, FM_SCALE, type Station } from '@/radio/stations';
+import {
+  BAND_IDS,
+  BANDS,
+  dialPercent,
+  FM_SCALE,
+  type Station,
+} from '@/radio/stations';
 import { useFlapText } from '@/radio/use-flap-text';
 import { type RadioController } from '@/radio/use-radio';
 import { Flaps } from './flaps';
@@ -18,10 +24,47 @@ const TICKS = Array.from(
 );
 
 export function DialGlass({ radio }: { radio: RadioController }) {
+  if (radio.state.panel) return <StationIndex radio={radio} />;
   return radio.state.band === 'fm' ? (
     <FmScale radio={radio} />
   ) : (
     <AirRegister radio={radio} />
+  );
+}
+
+// Shown while a panel is on: nothing is tuned, so the glass lists what each band plays.
+function StationIndex({ radio }: { radio: RadioController }) {
+  return (
+    <div className={cx(styles.glass, styles.index)}>
+      {BAND_IDS.map(bandId => {
+        const band = BANDS[bandId];
+        return (
+          <section
+            key={bandId}
+            className={styles.indexBand}
+            aria-label={`${band.name} · ${band.category}`}
+          >
+            <p className={styles.indexHead} aria-hidden="true">
+              {band.name} · {band.category}
+            </p>
+            <ul className={styles.indexList}>
+              {band.stations.map((station, i) => (
+                <li key={station.id}>
+                  <button
+                    type="button"
+                    className={styles.indexRow}
+                    onClick={() => radio.actions.pickFromGuide(bandId, i)}
+                  >
+                    <span className={styles.indexFreq}>{station.freq}</span>
+                    {station.title}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
   );
 }
 
@@ -119,7 +162,7 @@ function AirRegister({ radio }: { radio: RadioController }) {
   return (
     <div className={cx(styles.glass, styles.register)}>
       <div className={styles.registerHead} aria-hidden="true">
-        <span>AIR · TRAVEL CHANNELS</span>
+        <span>AIR · {band.category}</span>
         <span className={styles.registerHint}>TAP TO PRINT</span>
       </div>
       {band.stations.map((station, i) => (

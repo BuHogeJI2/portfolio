@@ -19,6 +19,8 @@ export type RadioAction =
 
 export const DEFAULT_BAND: BandId = 'air';
 
+export const DEFAULT_PANEL: PanelId = 'about';
+
 const STATION_PARAM = 'station';
 
 // Paths of the previous multi-page site, kept so old links still open the matching part of the radio.
@@ -60,9 +62,14 @@ export function radioReducer(
     case 'tune':
       return tune(state, action.band, action.index);
     case 'step':
-      return tune(state, state.band, state.selected[state.band] + action.delta);
+      // Leaving a panel tunes in to the remembered station; nothing on the radio was lit to step from.
+      return tune(
+        state,
+        state.band,
+        state.selected[state.band] + (state.panel ? 0 : action.delta),
+      );
     case 'switchBand':
-      if (action.band === state.band) return state;
+      if (action.band === state.band && !state.panel) return state;
       return tune(state, action.band, state.selected[action.band]);
     case 'togglePanel':
       return {
@@ -88,17 +95,20 @@ function findStation(id: string): { band: BandId; index: number } | null {
   return null;
 }
 
-/** Builds the starting state from `?station=<id>` and from a path of the previous site, ignoring unknown values. */
+/**
+ * Builds the starting state from `?station=<id>` and from a path of the previous site, ignoring unknown values.
+ * Without a valid station the radio opens on the ABOUT panel, so the visitor prints the first station.
+ */
 export function initialRadioState(search: string, pathname = '/'): RadioState {
+  const id = new URLSearchParams(search).get(STATION_PARAM);
+  const found = id ? findStation(id) : null;
   const state: RadioState = {
     band: DEFAULT_BAND,
     selected: { fm: 0, air: 0 },
-    panel: legacyPanel(pathname),
+    panel: legacyPanel(pathname) ?? (found ? null : DEFAULT_PANEL),
     tuneCount: 0,
     printCount: 0,
   };
-  const id = new URLSearchParams(search).get(STATION_PARAM);
-  const found = id ? findStation(id) : null;
   if (!found) return state;
   return {
     ...state,

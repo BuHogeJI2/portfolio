@@ -82,7 +82,7 @@
       'main main';
     column-gap: 32px;
     max-width: 1440px;
-    padding: 40px 48px 64px;
+    padding: clamp(20px, 3.5vh, 40px) 48px clamp(20px, 3.5vh, 40px);
   }
 
   .header {
@@ -95,15 +95,15 @@
   }
 
   .name {
-    margin-top: 12px;
-    font-size: clamp(56px, 5.3vw, 76px);
+    margin-top: clamp(6px, 1.2vh, 12px);
+    font-size: clamp(48px, min(5.3vw, 8vh), 76px);
     line-height: 0.95;
     letter-spacing: -0.035em;
   }
 
   .tagline {
-    margin-top: 12px;
-    font-size: 19px;
+    margin-top: clamp(6px, 1.2vh, 12px);
+    font-size: 18px;
   }
 
   .links {
@@ -117,5 +117,18 @@
     grid-template-columns: minmax(0, 920px) minmax(320px, 400px);
     justify-content: space-between;
     column-gap: 40px;
+  }
+}
+
+/* Desktop keeps everything in one screen; a sheet taller than the space scrolls inside the paper. */
+@media (min-width: 1100px) and (min-height: 680px) {
+  .page {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: 100dvh;
+  }
+
+  .main {
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
   }
 }

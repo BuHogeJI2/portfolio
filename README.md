@@ -8,8 +8,8 @@ Personal portfolio site for Dmitry Demidovich.
 
 The whole site is one interactive retro radio:
 
-- **AIR · TRAVEL** — Hotelplan, Migros-Ferien and Travelhouse, each printed as a boarding pass
-- **FM · PERSONAL** — prompt-helper, sybarite-feed, ai-config and this site, each printed as a record sleeve
+- **AIR · CLIENT WORK** — Hotelplan, Migros-Ferien and Travelhouse, each printed as a boarding pass
+- **FM · PET PROJECTS** — prompt-helper, sybarite-feed, ai-config and this site, each shown as a record sleeve
 - **ABOUT**, **CONTACT** (a request-line form through EmailJS) and **GUIDE** keys on the top of the cabinet
 - a retro TV with longer stories, the career timeline and the toolbox, for visitors who want to read more
 - opt-in synthesized sound (lo-fi on FM, a calm pad on AIR)

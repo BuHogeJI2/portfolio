@@ -3,6 +3,7 @@ import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import {
   currentStation,
   initialRadioState,
+  legacyPanel,
   radioReducer,
   stationSearch,
   type RadioState,
@@ -61,8 +62,11 @@ export function useRadio() {
   const reducedMotion = useReducedMotion();
   const radioRef = useRef<HTMLElement>(null);
   const paperRef = useRef<HTMLElement>(null);
+  // Only an old link (/about, /contact, /projects) asked for its panel; the default ABOUT stays put.
   const jobRef = useRef<FocusJob | null>(
-    state.panel ? { target: 'output', reveal: 'output' } : null,
+    legacyPanel(window.location.pathname)
+      ? { target: 'output', reveal: 'output' }
+      : null,
   );
 
   useEffect(() => {

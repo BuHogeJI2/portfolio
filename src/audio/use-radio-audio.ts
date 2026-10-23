@@ -24,7 +24,7 @@ export function useRadioAudio(state: RadioState) {
     if (state.tuneCount !== previous.tuneCount) {
       engine.tune(state.band, state.band !== previous.band);
     } else if (state.printCount !== previous.printCount) {
-      engine.print();
+      engine.print(!state.panel && state.band === 'fm' ? 'sleeve' : 'paper');
     }
   }, [state, on]);
 

@@ -18,7 +18,7 @@ export function Ticket({ radio, onTv }: TicketProps) {
   return (
     <article className={styles.ticket}>
       <div className={styles.ticketBar}>
-        <span>BUHOGEJI AIR</span>
+        <span>CLIENT WORK · AIR</span>
         <span className={styles.ticketPass}>BOARDING PASS</span>
       </div>
       <div className={styles.ticketBody}>

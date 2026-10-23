@@ -36,15 +36,16 @@ export type Station = {
 export type Band = {
   id: BandId;
   name: string;
-  label: string;
+  /** What the band plays, printed next to its key: the section name used across the site. */
+  category: string;
   stations: Station[];
 };
 
 export type Panel = {
   id: PanelId;
   title: string;
-  hint: string;
   lcdTitle: string;
+  lcdDetail: string;
   lcdSide: string;
 };
 
@@ -62,7 +63,7 @@ export const BANDS: Record<BandId, Band> = {
   fm: {
     id: 'fm',
     name: 'FM',
-    label: 'FM · PERSONAL',
+    category: 'PET PROJECTS',
     stations: [
       {
         id: 'prompt-helper',
@@ -139,7 +140,7 @@ export const BANDS: Record<BandId, Band> = {
   air: {
     id: 'air',
     name: 'AIR',
-    label: 'AIR · TRAVEL',
+    category: 'CLIENT WORK',
     stations: [
       {
         id: 'hotelplan',
@@ -210,22 +211,22 @@ export const PANELS: Record<PanelId, Panel> = {
   about: {
     id: 'about',
     title: 'About',
-    hint: 'talk',
-    lcdTitle: 'TALK · ABOUT',
+    lcdTitle: 'ABOUT ME',
+    lcdDetail: 'CHOOSE A BAND',
     lcdSide: 'ON\nAIR',
   },
   contact: {
     id: 'contact',
     title: 'Contact',
-    hint: 'call in',
-    lcdTitle: 'REQUEST LINE',
+    lcdTitle: 'CONTACT',
+    lcdDetail: 'REQUEST LINE',
     lcdSide: 'LINES\nOPEN',
   },
   guide: {
     id: 'guide',
     title: 'Guide',
-    hint: 'stations',
-    lcdTitle: 'PROGRAM GUIDE',
+    lcdTitle: 'GUIDE',
+    lcdDetail: 'SELECT A STATION',
     lcdSide: `${BANDS.fm.stations.length + BANDS.air.stations.length}\nSTATIONS`,
   },
 };

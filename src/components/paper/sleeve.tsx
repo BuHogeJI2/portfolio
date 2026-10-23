@@ -20,7 +20,7 @@ export function Sleeve({ radio, onTv }: SleeveProps) {
 
   return (
     <article className={cx(styles.sheet, styles.sleeve)}>
-      <p className={styles.kicker}>NOW PLAYING · FM {station.freq}</p>
+      <p className={styles.kicker}>PET PROJECT · FM {station.freq}</p>
       <OutputHeading>{station.title}</OutputHeading>
       <p className={styles.note}>{station.note}</p>
       <div className={styles.art}>

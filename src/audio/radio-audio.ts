@@ -31,6 +31,7 @@ const BELL_NOTES: Array<[number, number]> = [
 ];
 const PAPER_DELAY_TUNE = 0.35;
 const PAPER_DELAY_PANEL = 0.1;
+const SLEEVE_DELAY = 0.25;
 const RUNNING_CHECK_MS = 1200;
 
 function stopAll(sources: AudioScheduledSourceNode[]) {
@@ -149,15 +150,17 @@ export class RadioAudio {
       this.selectorThud();
     }
     this.stationClick();
-    this.paperFeed(PAPER_DELAY_TUNE);
+    if (band === 'air') this.paperFeed(PAPER_DELAY_TUNE);
+    else this.sleeveDown(SLEEVE_DELAY);
   }
 
-  print() {
+  print(output: 'paper' | 'sleeve') {
     if (!this.fmBus) return;
     this.context();
     this.cancelEffects();
     this.detent();
-    this.paperFeed(PAPER_DELAY_PANEL);
+    if (output === 'paper') this.paperFeed(PAPER_DELAY_PANEL);
+    else this.sleeveDown(PAPER_DELAY_PANEL);
   }
 
   tvStatic() {
@@ -419,6 +422,11 @@ export class RadioAudio {
 
   private selectorThud() {
     this.noiseBurst(220, 120, 0.08, 0.35, 0.7, 0, 'lowpass');
+  }
+
+  // A soft card-on-table tap for FM sleeves, which are not printed.
+  private sleeveDown(delay: number) {
+    this.noiseBurst(900, 300, 0.07, 0.06, 0.8, delay, 'lowpass');
   }
 
   private paperFeed(delay: number) {

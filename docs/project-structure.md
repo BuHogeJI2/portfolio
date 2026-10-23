@@ -1,7 +1,7 @@
 # Project Structure
 
-The site is one interactive page: a retro radio. FM · PERSONAL carries the owner's own projects, AIR ·
-TRAVEL carries the travel platforms. The design decisions behind it are in
+The site is one interactive page: a retro radio. FM carries PET PROJECTS (the owner's own tools), AIR
+carries CLIENT WORK (the travel platforms), and the ABOUT panel is open on the first visit. The design decisions behind it are in
 `docs/radio-design-decisions.md`.
 
 ## App Runtime
@@ -54,12 +54,13 @@ State and data, no markup.
 
 The cabinet. `radio.tsx` lays out the rim keys, band keys, grille, display zone, presets, tuner and
 slot with CSS grid areas; `display.tsx` renders the green LCD or the large flap board; `dial-glass.tsx`
-renders the FM scale (with the optional swipe) or the AIR register; `flaps.tsx` renders flap cells.
+renders the FM scale (with the optional swipe), the AIR register, or the station index while a panel
+is open; `flaps.tsx` renders flap cells.
 
 ### `src/components/paper`
 
-The printed outputs. `paper.tsx` picks the sheet and remounts it on every print so the feed animation
-replays. Sheets: `sleeve.tsx` (FM project), `ticket.tsx` (AIR boarding pass), `about-sheet.tsx`,
+The printed outputs. `paper.tsx` picks the sheet and remounts it on every print so its animation replays:
+a paper feed for AIR and panels, a settle for FM sleeves, none for the first output. Sheets: `sleeve.tsx` (FM project), `ticket.tsx` (AIR boarding pass), `about-sheet.tsx`,
 `contact-sheet.tsx` (EmailJS form and links), `guide-sheet.tsx`. `station-art.tsx` draws the small
 project mock-ups; `sheet-parts.tsx` holds shared pieces.
 

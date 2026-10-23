@@ -18,7 +18,10 @@ export function ContactSheet({ radio, contact }: ContactSheetProps) {
 
   return (
     <article className={cx(styles.sheet, styles.sleeve)}>
-      <PanelHead kicker="REQUEST LINE" onBack={radio.actions.closePanel} />
+      <PanelHead
+        kicker="CONTACT · REQUEST LINE"
+        onBack={radio.actions.closePanel}
+      />
       <OutputHeading>Call in.</OutputHeading>
 
       <form

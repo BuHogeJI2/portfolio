@@ -3,19 +3,6 @@
   min-width: 0;
 }
 
-.rimLabel {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  min-height: 22px;
-  padding: 0 6px 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  color: var(--dim);
-}
-
 .rim {
   position: relative;
   display: grid;
@@ -23,7 +10,7 @@
   grid-auto-columns: minmax(0, 1fr);
   align-items: end;
   gap: 6px;
-  height: 52px;
+  height: 40px;
   padding: 0 10px;
 }
 
@@ -42,11 +29,10 @@
   position: relative;
   z-index: 1;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
-  height: 48px;
+  gap: 5px;
+  height: 36px;
   padding: 0 4px;
   border-top: 2px solid #fff8ea;
   border-radius: 7px 7px 3px 3px;
@@ -55,9 +41,21 @@
     0 5px 0 var(--face-low),
     0 7px 8px rgb(0 0 0 / 0.35);
   color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
   transition:
     transform 0.08s,
     box-shadow 0.08s;
+}
+
+/* The key face is 36px; the invisible top extension keeps a 44px touch target. */
+.rimKey::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0 0;
 }
 
 .rimKey:hover {
@@ -72,33 +70,12 @@
     0 2px 3px rgb(0 0 0 / 0.35);
 }
 
-.rimTitle {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-.rimHint {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--face-label);
-  white-space: nowrap;
-}
-
-.rimKey.on .rimHint {
-  color: var(--ink);
-}
-
 .soundHint {
+  margin-top: -6px;
+  font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.02em;
-  color: var(--amber);
-  text-align: right;
+  color: var(--ink-soft);
+  text-align: center;
 }
 
 .eq {
@@ -182,6 +159,15 @@
 
 .band {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  border-radius: 8px;
+  color: var(--ink);
+}
+
+.bandCap {
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -191,25 +177,35 @@
   background: var(--grille);
   box-shadow: 0 4px 0 var(--grille-low);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--ink);
+  letter-spacing: 0.08em;
   white-space: nowrap;
   transition:
     transform 0.08s,
     box-shadow 0.08s;
 }
 
-.band.on {
+.band:hover .bandCap {
+  background: #bdae99;
+}
+
+.band.on .bandCap {
   transform: translateY(3px);
   background: var(--ink);
   box-shadow: 0 1px 0 var(--grille-low);
   color: var(--cream);
 }
 
-.band.on {
-  --focus: var(--amber);
+.legend {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--face-label);
+  text-align: center;
+  white-space: nowrap;
 }
 
 .lamp {
@@ -432,37 +428,24 @@
 }
 
 @media (max-width: 359.98px) {
-  .band {
-    gap: 6px;
-    padding: 0 6px;
-    font-size: 11px;
-    letter-spacing: 0.02em;
+  .legend {
+    font-size: 10px;
+    letter-spacing: 0.06em;
   }
 }
 
 @media (min-width: 1100px) {
-  .rimLabel {
-    justify-content: flex-start;
-    width: max-content;
-    margin: 0 64px 0 auto;
-    padding: 0 0 4px 12px;
-  }
-
   .rim {
     grid-auto-columns: auto;
     gap: 8px;
     width: max-content;
-    height: 46px;
+    height: 36px;
     margin: 0 64px 0 auto;
   }
 
   .rimKey {
-    height: 44px;
+    height: 32px;
     padding: 0 14px;
-  }
-
-  .rimHint {
-    font-size: 10px;
   }
 
   .receiver {
@@ -476,15 +459,17 @@
 
   .face {
     grid-template-columns: clamp(170px, 34%, 300px) minmax(0, 1fr);
-    grid-template-rows: auto 118px 96px auto 1fr;
+    grid-template-rows:
+      auto clamp(92px, 13vh, 118px) clamp(80px, 11vh, 96px)
+      auto 1fr;
     grid-template-areas:
       'bands bands'
       'glass glass'
       'grille display'
       'grille presets'
       'grille tuner';
-    gap: 18px 26px;
-    min-height: 548px;
+    gap: clamp(12px, 2vh, 18px) 26px;
+    min-height: clamp(440px, calc(100dvh - 330px), 548px);
     padding: 12px 26px 26px;
     border-radius: 18px;
   }
@@ -497,8 +482,18 @@
   }
 
   .band {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bandCap {
     min-height: 36px;
     padding: 0 16px;
+  }
+
+  .legend {
+    margin: 0 8px 0 0;
   }
 
   .model {
@@ -558,9 +553,13 @@
     height: 46px;
   }
 
+  .key {
+    height: clamp(62px, 9vh, 80px);
+  }
+
   .knob {
-    width: 112px;
-    height: 112px;
+    width: clamp(92px, 14vh, 112px);
+    height: clamp(92px, 14vh, 112px);
     box-shadow:
       0 7px 0 var(--cabinet-low),
       0 12px 20px rgb(0 0 0 / 0.4);
@@ -593,7 +592,7 @@
 
   .knob,
   .rimKey,
-  .band,
+  .bandCap,
   .key {
     transition: none;
   }

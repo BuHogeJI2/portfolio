@@ -11,7 +11,7 @@ type AboutSheetProps = {
 export function AboutSheet({ radio, onTv }: AboutSheetProps) {
   return (
     <article className={cx(styles.sheet, styles.sleeve)}>
-      <PanelHead kicker="ON AIR · TALK" onBack={radio.actions.closePanel} />
+      <PanelHead kicker="ABOUT ME · TALK" onBack={radio.actions.closePanel} />
       <div className={styles.host}>
         <img
           className={styles.hostPhoto}
@@ -31,7 +31,7 @@ export function AboutSheet({ radio, onTv }: AboutSheetProps) {
         also build small tools — a prompt composer, a podcast feed, a kit for my
         coding agents. This radio is one of them.
       </p>
-      <p className={styles.signOff}>Turn the knob.</p>
+      <p className={styles.signOff}>Pick a band and turn the knob.</p>
       <MoreOnTv onClick={() => onTv('interview')} />
     </article>
   );

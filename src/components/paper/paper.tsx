@@ -15,11 +15,18 @@ type PaperProps = {
 
 export function Paper({ radio, contact, onTv }: PaperProps) {
   const { state, station, paperRef } = radio;
+  // The first output is already on the table; later ones print (AIR, panels) or settle (FM sleeves).
+  const motion =
+    state.printCount === 0
+      ? undefined
+      : !state.panel && station.band === 'fm'
+        ? styles.settle
+        : styles.feed;
 
   return (
     <section ref={paperRef} className={styles.paper} aria-label="Printout">
-      {/* A new key remounts the sheet, which replays the feed animation for every print. */}
-      <div key={state.printCount} className={styles.feed}>
+      {/* A new key remounts the sheet, which replays its animation for every print. */}
+      <div key={state.printCount} className={motion}>
         {state.panel === 'about' && <AboutSheet radio={radio} onTv={onTv} />}
         {state.panel === 'contact' && (
           <ContactSheet radio={radio} contact={contact} />

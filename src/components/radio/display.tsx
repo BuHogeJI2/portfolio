@@ -13,7 +13,7 @@ export function Display({ radio }: { radio: RadioController }) {
     return (
       <Lcd
         title={panel.lcdTitle}
-        detail={`STILL TUNED · ${band.name} ${station.freq}`}
+        detail={panel.lcdDetail}
         side={panel.lcdSide}
       />
     );

@@ -5,40 +5,39 @@ import { OutputHeading, PanelHead } from './sheet-parts';
 import styles from './paper.module.css';
 
 export function GuideSheet({ radio }: { radio: RadioController }) {
-  const { state, actions } = radio;
+  const { actions } = radio;
 
   return (
     <article className={cx(styles.sheet, styles.sleeve)}>
       <PanelHead kicker="PROGRAM GUIDE" onBack={actions.closePanel} />
       <OutputHeading>All stations</OutputHeading>
-      {BAND_IDS.map(bandId => (
-        <section
-          key={bandId}
-          className={styles.guideBand}
-          aria-label={BANDS[bandId].label}
-        >
-          <p className={styles.kicker}>{BANDS[bandId].label}</p>
-          <ul className={styles.guideList}>
-            {BANDS[bandId].stations.map((station, i) => {
-              const tuned =
-                state.band === bandId && state.selected[bandId] === i;
-              return (
+      {BAND_IDS.map(bandId => {
+        const band = BANDS[bandId];
+        const heading = `${band.name} · ${band.category}`;
+        return (
+          <section
+            key={bandId}
+            className={styles.guideBand}
+            aria-label={heading}
+          >
+            <p className={styles.kicker}>{heading}</p>
+            <ul className={styles.guideList}>
+              {band.stations.map((station, i) => (
                 <li key={station.id}>
                   <button
                     type="button"
-                    className={cx(styles.guideRow, tuned && styles.on)}
-                    aria-current={tuned ? 'true' : undefined}
+                    className={styles.guideRow}
                     onClick={() => actions.pickFromGuide(bandId, i)}
                   >
                     <span>{station.freq}</span>
                     <span>{station.title}</span>
                   </button>
                 </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </article>
   );
 }

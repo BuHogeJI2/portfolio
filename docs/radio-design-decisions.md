@@ -53,13 +53,18 @@ button of nesilnoble.com, the OS feel of tommybiglow.com and the museum feel of 
 
 ## The concept: one radio, two bands
 
-- **FM · PERSONAL** holds the owner's own tools: prompt-helper 91.4, sybarite-feed 96.8, ai-config 101.5,
+- **FM · PET PROJECTS** holds the owner's own tools: prompt-helper 91.4, sybarite-feed 96.8, ai-config 101.5,
   this site 106.2.
-- **AIR · TRAVEL** holds the work projects on air-band channels (118–137 MHz, the real aviation voice
+- **AIR · CLIENT WORK** holds the work projects on air-band channels (118–137 MHz, the real aviation voice
   band): Hotelplan 119.10, Migros-Ferien 124.70, Travelhouse 131.30.
 - One coherent object, not a set of features. The airport board lives inside the radio as the AIR
   register and a printed ticket; it does not become a second page.
-- Band labels explain themselves ("FM · PERSONAL", "AIR · TRAVEL"). No separate legend.
+- The site has three sections, named the same everywhere (band legends, printouts, GUIDE, the TV):
+  **ABOUT ME**, **CLIENT WORK** and **PET PROJECTS**. The first labels, "FM · PERSONAL" and
+  "AIR · TRAVEL", were fun but did not tell a visitor which band holds client work and which holds the
+  owner's own projects. Now each band key says only FM or AIR, and a printed legend next to it (as on
+  real radios) says PET PROJECTS or CLIENT WORK; the legend is part of the key's name. Codex suggested
+  "OWN PROJECTS"; "PET PROJECTS" is the owner's own wording.
 - **ABOUT**, **CONTACT** and **GUIDE** are stable controls, not stations on the dial, so tuning never
   hides them. There is no scrolling ticker.
 
@@ -70,8 +75,11 @@ button of nesilnoble.com, the OS feel of tommybiglow.com and the museum feel of 
   every label, frequency and display.
 - **Band keys on the face**, above the dial glass, with a lamp in the active key. They are the radio's
   main control. (A study put them on the top rim; the owner preferred the face.)
-- **Only the PROGRAM keys** (ABOUT, CONTACT, GUIDE) sit on the top rim of the cabinet, as cream piano
-  keys. On mobile the SOUND key joins them as the fourth rim key.
+- **Only the navigation keys** (ABOUT, CONTACT, GUIDE) sit on the top rim of the cabinet, as small cream
+  piano keys with the title only. On mobile the SOUND key joins them as the fourth rim key. The owner
+  found the first version too big, so the sub-text (talk / call in / stations) and the "PROGRAM" label
+  above the keys were removed. On mobile the key face is 36 px with an invisible extension to a 44 px
+  touch target.
 - **Full-height speaker grille.** An earlier study shortened it to fit buttons under it; the owner found
   that too busy. Nothing sits on the grille.
 - Tuning: a big knob (click = next station, arrow keys tune) with previous/next arrow buttons.
@@ -81,23 +89,42 @@ button of nesilnoble.com, the OS feel of tommybiglow.com and the museum feel of 
 
 - **FM uses the green LCD**: station name, frequency, genre, "STEREO" and n/total. The owner preferred
   this to the split-flap display on FM.
-- **The PROGRAM panels also use the green LCD**, with "STILL TUNED · <band> <freq>" so the visitor knows
-  the radio keeps playing.
+- **The panels also use the green LCD**: ABOUT ME / CHOOSE A BAND, CONTACT / REQUEST LINE, GUIDE /
+  SELECT A STATION. (An earlier "STILL TUNED · <band> <freq>" line was dropped: it contradicted the
+  unlit band keys, see below.)
 - **The split-flap board is for AIR only**: a large flap display on desktop, and the AIR register on the
   dial glass with one flap row per channel. Flaps settle left to right, about 45 ms per character.
 - The FM dial glass shows a real scale (88–108 MHz) with a glowing needle that springs to the station.
 
 ## Output: printed paper
 
+- **First visit: ABOUT is already on the table.** The owner wants the visitor to print the first
+  station with their own click, so the radio no longer opens with a boarding pass. Without a valid
+  `?station=`, the ABOUT sheet is shown at once: no feed animation, no scroll, no focus move, no
+  announcement. A `?station=` link still opens that station; an old path (`/about`, …) still opens its
+  panel and moves focus to it.
+- **A panel and a station are never lit at the same time.** While ABOUT, CONTACT or GUIDE is on, the
+  band keys, AIR register rows and FM presets are all unlit. On desktop the dial glass then shows a
+  two-column **station index** (FM · PET PROJECTS | AIR · CLIENT WORK) whose names print that station,
+  so the empty state is the first thing to click. On mobile the LCD fills the zone and the band keys
+  with their legends sit right above it. The first knob or arrow press from a panel tunes in to the
+  band's remembered station instead of skipping it (the arrows say "Tune in to <station>" then);
+  pressing the band key of that band does the same.
 - Each station prints its output from a **slot** in the cabinet.
-  - FM prints a **record sleeve**: a small working mock-up of the project, its name, one line, and
-    links (open / source).
-  - AIR prints a **BUHOGEJI AIR boarding pass**: FROM YOU → TO <project>, screenshot, one line,
+  - FM puts down a **record sleeve**: a small working mock-up of the project, its name, one line, and
+    links (open / source). It is not printed: the sleeve drops about 10 px with a 1.5° tilt and settles
+    flat in about 0.35 s, with a soft "card on the table" tap instead of the paper rasp. The owner noted
+    that the first version printed sleeves like tickets.
+  - AIR prints a **CLIENT WORK · AIR boarding pass**: FROM YOU → TO <project>, screenshot, one line,
     CHANNEL / CREW / ON BOARD, stack, barcode and the live link.
 - Tapping the active AIR channel prints the pass again (the owner liked printing).
 - ABOUT, CONTACT and GUIDE print from the same slot. One current output only; no growing history.
 - On desktop the paper comes out of a slot on the cabinet's right edge and sits beside the radio. On
   mobile it feeds **down** from a slot at the bottom of the radio and the visitor scrolls to read it.
+- **Desktop fits one screen** from 1100×700 up: header, padding, dial glass, display, presets and knob
+  scale with the viewport height. If one sheet is still taller than the paper column (CONTACT in a short
+  window), only the paper scrolls, with a visible thin scrollbar. Below 680 px of height the page scrolls
+  normally; root overflow is never hidden. The owner saw the page scroll on load in the first version.
 
 ## Sound
 
@@ -114,7 +141,8 @@ button of nesilnoble.com, the OS feel of tommybiglow.com and the museum feel of 
 - **Station click** (a short detent plus a soft noise sweep) is liked; it is used on both bands.
 - **Band change** adds a low mechanical "thud" of a band selector. The earlier square-wave squelch blip
   was rejected as "not from a retro radio".
-- **Paper feed**: a very quiet rasp when something prints.
+- **Paper feed**: a very quiet rasp when something prints (AIR and panels). FM sleeves get a soft low tap
+  instead.
 - A new effect cancels the previous one, so fast tuning never stacks sounds. Muting stops everything,
   including a pending chime.
 
@@ -125,23 +153,23 @@ rejected.
 
 - The phone screen is the front of an upright pocket radio, composed for portrait, not a scaled-down
   desktop radio.
-- Top rim of the radio: ABOUT, CONTACT, GUIDE and SOUND keys, each at least 48 px tall.
-- Then a modest grille strip, the FM / AIR band keys (44 px), one display zone of fixed height, and the
-  thumb-zone tuner: two 52 px arrows and a 96 px knob.
+- Top rim of the radio: ABOUT, CONTACT, GUIDE and SOUND keys, with 44 px touch targets.
+- Then a modest grille strip, the FM / AIR band keys (44 px) with their legends under them, one display
+  zone of fixed height, and the thumb-zone tuner: two 52 px arrows and a 96 px knob.
 - **Display zone, fixed height** so a band switch does not move the paper:
   - FM: green LCD plus a slim dial strip with the needle.
   - AIR: three 44 px register rows with small decorative flaps; each row has a full accessible name.
-  - A PROGRAM panel: the LCD fills the zone.
+  - A panel: the LCD fills the zone.
 - **No FM preset keys** on mobile. Arrows, the knob and GUIDE are enough, and AIR rows are directly
   tappable.
 - Swiping the FM dial strip left or right is an optional shortcut, never the only way to tune. It allows
   vertical scroll and pinch zoom, tracks one pointer, and cancels when a second finger joins.
-- The first screen shows the name, the radio and the start of the printed output with a real project
-  name, so the visitor sees that something comes out.
-- Station stepping never scrolls the page. PROGRAM keys and GUIDE picks scroll to the printed output and
+- The first screen shows the name, the radio and the start of the ABOUT sheet below it.
+- Station stepping never scrolls the page. Navigation keys and GUIDE picks scroll to the printed output and
   focus its heading. "Back to radio" scrolls up and returns focus to the key that opened it.
 - After the visitor opts in, iOS 17+ `navigator.audioSession.type = 'playback'` is set, so sound behaves
-  like a media app. A small line "No sound? Check volume / Silent mode" shows while sound is on. If the
+  like a media app. A small line "No sound? Check volume / Silent mode" shows under the tuner while sound
+  is on. If the
   audio context does not start, the SOUND key offers a real retry.
 - When the tab is hidden, audio is suspended and the scheduler restarts from "now" on return, so it never
   plays a backlog of bars. Pending resumes are dropped after mute or unmount.
