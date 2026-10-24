@@ -14,10 +14,10 @@ import styles from './app.module.css';
 export function App() {
   const radio = useRadio();
   const contact = useContactForm();
-  const sound = useRadioAudio(radio.state);
   const [tvChannel, setTvChannel] = useState(() =>
     legacyTvChannel(window.location.pathname),
   );
+  const sound = useRadioAudio(radio.state, tvChannel !== null);
 
   const tuneTv = (channelId: string) => {
     if (tvChannel) sound.tv.channel();

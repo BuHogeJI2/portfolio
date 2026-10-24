@@ -35,18 +35,20 @@ State and data, no markup.
 
 - `stations.ts` — bands, stations, program panels, social links, the FM scale. All site content about
   projects lives here.
-- `radio-state.ts` — the pure reducer (tune, step, band switch, panels), the initial state from the URL
-  and legacy paths, and the station query. Covered by `radio-state.test.ts`.
+- `radio-state.ts` — the pure reducer over four modes (nothing on, panel, band, project) with a
+  remembered project per band; the initial state from the URL and legacy paths, and the station query.
+  Covered by `radio-state.test.ts`.
 - `use-radio.ts` — wires the reducer to the page: URL sync, focus and scroll jobs after navigation
   actions, live announcements, reduced motion.
 - `use-flap-text.ts` — the split-flap settle animation as cells.
 
 ### `src/audio`
 
-- `radio-audio.ts` — `RadioAudio`, a plain class around Web Audio. FM and AIR beds are synthesized and
-  run in sync so a band change crossfades; tuning adds a click, a band-selector thud and a paper feed; AIR
-  gets one quiet chime. It suspends while the tab is hidden, restarts the scheduler from "now" on return,
-  and ignores promises from an older start/stop through a generation counter.
+- `radio-audio.ts` — `RadioAudio`, a plain class around Web Audio. One lo-fi bed plays on both bands
+  and ducks while the TV is open; tuning adds a click and a paper feed (AIR) or a soft tap (FM), a panel
+  card a flick, a band key a selector thud, and the TV has its own power and channel sounds. It suspends while the tab is
+  hidden, restarts the scheduler from "now" on return, and ignores promises from an older start/stop
+  through a generation counter.
 - `use-radio-audio.ts` — creates the engine from the SOUND click (browsers need a user gesture), plays
   cues when the radio state changes, and exposes `on`, `issue` and `toggle` (which retries when blocked).
 
@@ -60,7 +62,8 @@ is open; `flaps.tsx` renders flap cells.
 ### `src/components/paper`
 
 The printed outputs. `paper.tsx` picks the sheet and remounts it on every print so its animation replays:
-a paper feed for AIR and panels, a settle for FM sleeves, none for the first output. Sheets: `sleeve.tsx` (FM project), `ticket.tsx` (AIR boarding pass), `about-sheet.tsx`,
+a paper feed for AIR passes, a settle for FM sleeves, a card flip for panels, none for the first output. Sheets: `sleeve.tsx` (FM project), `ticket.tsx` (AIR boarding pass), `blank-slip.tsx` (the empty
+tray while no project or panel is on), `about-sheet.tsx`,
 `contact-sheet.tsx` (EmailJS form and links), `guide-sheet.tsx`. `station-art.tsx` draws the small
 project mock-ups; `sheet-parts.tsx` holds shared pieces.
 

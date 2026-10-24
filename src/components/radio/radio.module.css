@@ -190,11 +190,18 @@
   background: #bdae99;
 }
 
+/* A latched key: the same cap, pushed into the face, so it still reads as a key that can pop out. */
 .band.on .bandCap {
   transform: translateY(3px);
-  background: var(--ink);
-  box-shadow: 0 1px 0 var(--grille-low);
-  color: var(--cream);
+  background: #a99a85;
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 0.3),
+    0 1px 0 var(--grille-low);
+}
+
+.band.on:hover .bandCap {
+  transform: translateY(2px);
+  background: #b0a18c;
 }
 
 .legend {
@@ -214,11 +221,21 @@
   height: 9px;
   border-radius: 50%;
   background: #6b5f55;
+  animation: lamp-standby 2.4s ease-in-out infinite;
+}
+
+/* An unlit band lamp breathes faintly, one bar of the music per cycle, to invite a press. */
+@keyframes lamp-standby {
+  50% {
+    background: color-mix(in srgb, var(--amber) 45%, #6b5f55);
+    box-shadow: 0 0 4px color-mix(in srgb, var(--amber) 35%, transparent);
+  }
 }
 
 .band.on .lamp {
   background: var(--amber);
   box-shadow: 0 0 8px var(--amber);
+  animation: none;
 }
 
 .grille {
@@ -416,6 +433,26 @@
   color: var(--cabinet);
 }
 
+/* No band key down: the tuner has nothing to tune and says so. */
+.tuner[data-off] .arrow,
+.tuner[data-off] .knob {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tuner[data-off] .arrow:hover {
+  background: var(--cabinet);
+}
+
+.tuner[data-off] .arrow:active {
+  transform: none;
+  box-shadow: 0 4px 0 var(--cabinet-low);
+}
+
+.tuner[data-off] .knobMark {
+  background: var(--face-low);
+}
+
 .slot {
   position: absolute;
   left: 30px;
@@ -588,6 +625,10 @@
   .eq.playing span {
     animation: none;
     height: 8px;
+  }
+
+  .lamp {
+    animation: none;
   }
 
   .knob,

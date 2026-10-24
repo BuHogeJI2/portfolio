@@ -15,16 +15,19 @@ type RadioProps = {
 const KNOB_SWEEP = 270;
 
 export function Radio({ radio, sound }: RadioProps) {
-  const { state, station, band, actions, radioRef } = radio;
-  const index = state.selected[state.band];
-  const count = band.stations.length;
-  const knobAngle = -KNOB_SWEEP / 2 + (index / (count - 1)) * KNOB_SWEEP;
-  const onStation = !state.panel;
-  const zoneMode = onStation ? state.band : 'panel';
-  const previousLabel = onStation
-    ? 'Previous station'
-    : `Tune in to ${station.title}`;
-  const nextLabel = onStation ? 'Next station' : `Tune in to ${station.title}`;
+  const { state, station, candidate, bandId, panel, actions, radioRef } = radio;
+  const band = bandId ? BANDS[bandId] : null;
+  const index = bandId ? state.remembered[bandId] : 0;
+  const knobAngle = band
+    ? -KNOB_SWEEP / 2 + (index / (band.stations.length - 1)) * KNOB_SWEEP
+    : -KNOB_SWEEP / 2;
+  const zoneMode = bandId ?? 'panel';
+  const tuneIn = candidate ? `Tune in to ${candidate.title}` : null;
+  const knobLabel = station
+    ? `Tuning knob, now ${station.title}. Press for the next station or use arrow keys.`
+    : candidate
+      ? `Tuning knob. Press to tune in to ${candidate.title}.`
+      : 'Tuning knob. Choose a band first.';
 
   const onKnobKey = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
@@ -46,8 +49,8 @@ export function Radio({ radio, sound }: RadioProps) {
             key={id}
             type="button"
             data-opener={id}
-            className={cx(styles.rimKey, state.panel === id && styles.on)}
-            aria-pressed={state.panel === id}
+            className={cx(styles.rimKey, panel === id && styles.on)}
+            aria-pressed={panel === id}
             onClick={() => actions.togglePanel(id)}
           >
             {PANELS[id].title.toUpperCase()}
@@ -68,14 +71,14 @@ export function Radio({ radio, sound }: RadioProps) {
           <div className={styles.bands}>
             <span className={cx(styles.faceLabel, 'desktop-only')}>BAND</span>
             {BAND_IDS.map(id => {
-              const on = onStation && state.band === id;
+              const on = bandId === id;
               return (
                 <button
                   key={id}
                   type="button"
                   className={cx(styles.band, on && styles.on)}
                   aria-pressed={on}
-                  onClick={() => actions.switchBand(id)}
+                  onClick={() => actions.pressBand(id)}
                 >
                   <span className={styles.bandCap}>
                     <span className={styles.lamp} />
@@ -105,31 +108,35 @@ export function Radio({ radio, sound }: RadioProps) {
             </div>
           </div>
 
-          {onStation && state.band === 'fm' && (
+          {band?.id === 'fm' && (
             <div className={cx(styles.presets, 'desktop-only')}>
-              {band.stations.map((preset, i) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className={cx(styles.key, i === index && styles.down)}
-                  aria-pressed={i === index}
-                  aria-label={preset.title}
-                  onClick={() => actions.tune('fm', i)}
-                >
-                  <span className={styles.keyFreq}>
-                    {i + 1} · {preset.freq}
-                  </span>
-                  <span className={styles.keyName}>{preset.shortName}</span>
-                </button>
-              ))}
+              {band.stations.map((preset, i) => {
+                const down = station?.id === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={cx(styles.key, down && styles.down)}
+                    aria-pressed={down}
+                    aria-label={preset.title}
+                    onClick={() => actions.tune('fm', i)}
+                  >
+                    <span className={styles.keyFreq}>
+                      {i + 1} · {preset.freq}
+                    </span>
+                    <span className={styles.keyName}>{preset.shortName}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
 
-          <div className={styles.tuner}>
+          <div className={styles.tuner} data-off={!band || undefined}>
             <button
               type="button"
               className={styles.arrow}
-              aria-label={previousLabel}
+              aria-label={tuneIn ?? 'Previous station'}
+              aria-disabled={!band || undefined}
               onClick={() => actions.step(-1)}
             >
               <ArrowIcon direction="left" />
@@ -139,11 +146,8 @@ export function Radio({ radio, sound }: RadioProps) {
               data-knob
               className={styles.knob}
               style={{ transform: `rotate(${knobAngle}deg)` }}
-              aria-label={
-                onStation
-                  ? `Tuning knob, now ${station.title}. Press for the next station or use arrow keys.`
-                  : `Tuning knob. Press to tune in to ${station.title}.`
-              }
+              aria-label={knobLabel}
+              aria-disabled={!band || undefined}
               onClick={() => actions.step(1)}
               onKeyDown={onKnobKey}
             >
@@ -153,7 +157,8 @@ export function Radio({ radio, sound }: RadioProps) {
             <button
               type="button"
               className={styles.arrow}
-              aria-label={nextLabel}
+              aria-label={tuneIn ?? 'Next station'}
+              aria-disabled={!band || undefined}
               onClick={() => actions.step(1)}
             >
               <ArrowIcon direction="right" />
@@ -162,8 +167,18 @@ export function Radio({ radio, sound }: RadioProps) {
               className={cx(styles.tuneLabel, 'desktop-only')}
               aria-hidden="true"
             >
-              TUNE
-              <br />← →
+              {band ? (
+                <>
+                  TUNE
+                  <br />← →
+                </>
+              ) : (
+                <>
+                  BAND
+                  <br />
+                  FIRST
+                </>
+              )}
             </span>
           </div>
           {sound.on && (

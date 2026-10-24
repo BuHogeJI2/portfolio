@@ -1,6 +1,9 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import {
+  activeBand,
+  activePanel,
+  candidateStation,
   currentStation,
   initialRadioState,
   legacyPanel,
@@ -20,12 +23,18 @@ const KNOB = '[data-knob]';
 const REVEAL_GAP = 12;
 
 function announce(state: RadioState): string {
-  if (state.tuneCount === 0) return '';
+  const { mode } = state;
+  if (mode.type === 'idle') return 'Radio ready. Choose a band.';
+  if (mode.type === 'band') {
+    const band = BANDS[mode.band];
+    return `${band.name} band, ${band.category.toLowerCase()}. Choose a project.`;
+  }
   const station = currentStation(state);
-  const printed = state.band === 'air' ? '. Boarding pass printed.' : '';
+  if (!station || state.tuneCount === 0) return '';
+  const printed = station.band === 'air' ? '. Boarding pass printed.' : '';
   // Live regions ignore an unchanged string, so a reprint of the same pass alternates a trailing space.
   const nudge = state.tuneCount % 2 ? '' : ' ';
-  return `${BANDS[state.band].name} band, ${station.freq}, ${station.title}${printed}${nudge}`;
+  return `${BANDS[station.band].name} band, ${station.freq}, ${station.title}${printed}${nudge}`;
 }
 
 // Scrolls only when the element is out of comfortable view, so desktop (paper beside the radio)
@@ -71,8 +80,7 @@ export function useRadio() {
 
   useEffect(() => {
     const { pathname, search, hash } = window.location;
-    const nextSearch =
-      state.tuneCount > 0 ? stationSearch(state, search) : search;
+    const nextSearch = stationSearch(state, search);
     if (pathname === '/' && nextSearch === search) return;
     window.history.replaceState(
       window.history.state,
@@ -110,15 +118,15 @@ export function useRadio() {
     tune: (band: BandId, index: number) =>
       dispatch({ type: 'tune', band, index }),
     step: (delta: number) => dispatch({ type: 'step', delta }),
-    switchBand: (band: BandId) => dispatch({ type: 'switchBand', band }),
+    pressBand: (band: BandId) => dispatch({ type: 'pressBand', band }),
     togglePanel: (panel: PanelId) => {
-      if (state.panel !== panel)
+      if (panel !== activePanel(state))
         jobRef.current = { target: 'output', reveal: 'output' };
       dispatch({ type: 'togglePanel', panel });
     },
     closePanel: () => {
-      if (state.panel)
-        jobRef.current = { target: state.panel, reveal: 'radio' };
+      const panel = activePanel(state);
+      if (panel) jobRef.current = { target: panel, reveal: 'radio' };
       dispatch({ type: 'closePanel' });
     },
     pickFromGuide: (band: BandId, index: number) => {
@@ -134,7 +142,9 @@ export function useRadio() {
   return {
     state,
     station: currentStation(state),
-    band: BANDS[state.band],
+    candidate: candidateStation(state),
+    bandId: activeBand(state),
+    panel: activePanel(state),
     actions,
     reducedMotion,
     announcement: announce(state),

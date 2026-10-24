@@ -405,12 +405,34 @@
   --focus: var(--amber);
 }
 
+.power {
+  box-shadow: 0 4px 0 var(--page-deep);
+  transition:
+    transform 0.06s,
+    box-shadow 0.06s;
+}
+
+/* A push switch: it goes in on press and stays in, lamp out, while the picture collapses. */
+.power:active,
+.set[data-closing] .power {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--page-deep);
+}
+
 .powerLamp {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: #e05a3a;
   box-shadow: 0 0 8px #e05a3a;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.set[data-closing] .powerLamp {
+  background: #5a2a20;
+  box-shadow: none;
 }
 
 @keyframes crt-on {

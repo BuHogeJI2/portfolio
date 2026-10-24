@@ -1,159 +1,196 @@
 import { describe, expect, it } from 'vitest';
 import {
+  activeBand,
+  activePanel,
+  candidateStation,
   currentStation,
   initialRadioState,
   legacyPanel,
   legacyTvChannel,
   radioReducer,
   stationSearch,
+  type RadioAction,
   type RadioState,
 } from './radio-state';
 import { BANDS, FLAP_LENGTH } from './stations';
 
 const start = (): RadioState => initialRadioState('?station=hotelplan');
 
-describe('radioReducer', () => {
+const run = (state: RadioState, ...actions: RadioAction[]): RadioState =>
+  actions.reduce(radioReducer, state);
+
+describe('tuning', () => {
   it('wraps around in both directions when stepping', () => {
     const last = BANDS.air.stations.length - 1;
-    const back = radioReducer(start(), { type: 'step', delta: -1 });
-    expect(back.selected.air).toBe(last);
-    const forward = radioReducer(back, { type: 'step', delta: 1 });
-    expect(forward.selected.air).toBe(0);
+    const back = run(start(), { type: 'step', delta: -1 });
+    expect(back.remembered.air).toBe(last);
+    const forward = run(back, { type: 'step', delta: 1 });
+    expect(forward.remembered.air).toBe(0);
   });
 
-  it('ignores a repeated FM tune with no panel open', () => {
-    const fm = radioReducer(start(), { type: 'switchBand', band: 'fm' });
-    expect(radioReducer(fm, { type: 'tune', band: 'fm', index: 0 })).toBe(fm);
+  it('releases the lit FM project back to its band without printing', () => {
+    const fm = run(start(), { type: 'tune', band: 'fm', index: 1 });
+    const released = run(fm, { type: 'tune', band: 'fm', index: 1 });
+    expect(released.mode).toEqual({ type: 'band', band: 'fm' });
+    expect(released.printCount).toBe(fm.printCount);
+    expect(released.tuneCount).toBe(fm.tuneCount);
+    expect(candidateStation(released)?.id).toBe('sybarite-feed');
   });
 
   it('reprints the boarding pass on a repeated AIR tune', () => {
     const state = start();
-    const reprint = radioReducer(state, {
-      type: 'tune',
-      band: 'air',
-      index: 0,
-    });
-    expect(reprint.selected.air).toBe(0);
+    const reprint = run(state, { type: 'tune', band: 'air', index: 0 });
+    expect(currentStation(reprint)?.id).toBe('hotelplan');
     expect(reprint.tuneCount).toBe(state.tuneCount + 1);
     expect(reprint.printCount).toBe(state.printCount + 1);
   });
 
-  it('keeps the last station of each band across band switches', () => {
-    let state = radioReducer(start(), { type: 'tune', band: 'air', index: 2 });
-    state = radioReducer(state, { type: 'switchBand', band: 'fm' });
-    state = radioReducer(state, { type: 'step', delta: 1 });
-    state = radioReducer(state, { type: 'switchBand', band: 'air' });
-    expect(currentStation(state).id).toBe('travelhouse');
-    state = radioReducer(state, { type: 'switchBand', band: 'fm' });
-    expect(currentStation(state).id).toBe('sybarite-feed');
+  it('picks a project directly from any mode', () => {
+    const about = initialRadioState('');
+    const picked = run(about, { type: 'tune', band: 'fm', index: 2 });
+    expect(picked.mode).toEqual({ type: 'station', band: 'fm' });
+    expect(currentStation(picked)?.id).toBe('ai-config');
+    expect(picked.tuneCount).toBe(1);
   });
 
-  it('does nothing when switching to the active band', () => {
-    const state = start();
-    expect(radioReducer(state, { type: 'switchBand', band: state.band })).toBe(
-      state,
+  it('remembers the last project of each band', () => {
+    const state = run(
+      start(),
+      { type: 'tune', band: 'air', index: 2 },
+      { type: 'tune', band: 'fm', index: 1 },
+      { type: 'pressBand', band: 'air' },
     );
+    expect(candidateStation(state)?.id).toBe('travelhouse');
+    expect(currentStation(state)).toBeNull();
+  });
+});
+
+describe('band keys', () => {
+  it('selects a band without choosing or printing a project', () => {
+    const about = initialRadioState('');
+    const air = run(about, { type: 'pressBand', band: 'air' });
+    expect(air.mode).toEqual({ type: 'band', band: 'air' });
+    expect(activePanel(air)).toBeNull();
+    expect(currentStation(air)).toBeNull();
+    expect(air.tuneCount).toBe(about.tuneCount);
+    expect(air.printCount).toBe(about.printCount);
   });
 
-  it('toggles a panel and closes it on any tune', () => {
-    const fm = radioReducer(start(), { type: 'switchBand', band: 'fm' });
-    const open = radioReducer(fm, { type: 'togglePanel', panel: 'guide' });
-    expect(open.panel).toBe('guide');
-    expect(
-      radioReducer(open, { type: 'togglePanel', panel: 'guide' }).panel,
-    ).toBeNull();
-    expect(
-      radioReducer(open, { type: 'togglePanel', panel: 'about' }).panel,
-    ).toBe('about');
-    const tuned = radioReducer(open, { type: 'tune', band: 'fm', index: 0 });
-    expect(tuned.panel).toBeNull();
-    expect(tuned.tuneCount).toBe(open.tuneCount + 1);
+  it('switches to the other band without printing', () => {
+    const state = start();
+    const fm = run(state, { type: 'pressBand', band: 'fm' });
+    expect(fm.mode).toEqual({ type: 'band', band: 'fm' });
+    expect(fm.printCount).toBe(state.printCount);
   });
 
-  it('closes a panel and ignores close when none is open', () => {
-    const open = radioReducer(start(), {
-      type: 'togglePanel',
-      panel: 'contact',
-    });
-    const closed = radioReducer(open, { type: 'closePanel' });
-    expect(closed.panel).toBeNull();
-    expect(closed.printCount).toBe(open.printCount + 1);
-    expect(radioReducer(closed, { type: 'closePanel' })).toBe(closed);
+  it('releases the band that is down, with or without a project', () => {
+    const fromStation = run(start(), { type: 'pressBand', band: 'air' });
+    expect(fromStation.mode).toEqual({ type: 'idle' });
+    const fromBand = run(
+      initialRadioState(''),
+      { type: 'pressBand', band: 'fm' },
+      { type: 'pressBand', band: 'fm' },
+    );
+    expect(fromBand.mode).toEqual({ type: 'idle' });
+    expect(fromBand.tuneCount).toBe(0);
+  });
+
+  it('tunes in to the remembered project on the first step, then moves on', () => {
+    const band = run(
+      start(),
+      { type: 'tune', band: 'air', index: 1 },
+      { type: 'pressBand', band: 'air' },
+      { type: 'pressBand', band: 'air' },
+    );
+    expect(band.mode).toEqual({ type: 'band', band: 'air' });
+    const tuned = run(band, { type: 'step', delta: 1 });
+    expect(currentStation(tuned)?.id).toBe('migros-ferien');
+    const next = run(tuned, { type: 'step', delta: 1 });
+    expect(currentStation(next)?.id).toBe('travelhouse');
+  });
+});
+
+describe('top keys', () => {
+  it('opens a panel, releases the band and prints the panel sheet', () => {
+    const state = start();
+    const guide = run(state, { type: 'togglePanel', panel: 'guide' });
+    expect(activePanel(guide)).toBe('guide');
+    expect(activeBand(guide)).toBeNull();
+    expect(guide.printCount).toBe(state.printCount + 1);
+    expect(guide.tuneCount).toBe(state.tuneCount);
+  });
+
+  it('turns off to idle without choosing a band or printing', () => {
+    const about = initialRadioState('');
+    const off = run(about, { type: 'togglePanel', panel: 'about' });
+    expect(off.mode).toEqual({ type: 'idle' });
+    expect(off.tuneCount).toBe(about.tuneCount);
+    expect(off.printCount).toBe(about.printCount);
+    const back = run(
+      about,
+      { type: 'togglePanel', panel: 'contact' },
+      { type: 'closePanel' },
+    );
+    expect(back.mode).toEqual({ type: 'idle' });
+    expect(run(back, { type: 'closePanel' })).toBe(back);
+  });
+
+  it('ignores the knob while idle or on a panel', () => {
+    const about = initialRadioState('');
+    expect(run(about, { type: 'step', delta: 1 })).toBe(about);
+    const idle = run(about, { type: 'togglePanel', panel: 'about' });
+    expect(run(idle, { type: 'step', delta: -1 })).toBe(idle);
   });
 });
 
 describe('first visit', () => {
   it('opens on ABOUT with nothing tuned or printed', () => {
     const state = initialRadioState('');
-    expect(state.panel).toBe('about');
+    expect(state.mode).toEqual({ type: 'panel', panel: 'about' });
     expect(state.tuneCount).toBe(0);
     expect(state.printCount).toBe(0);
-  });
-
-  it.each(['about', 'contact', 'guide'] as const)(
-    'tunes in to the remembered station on the first step from %s',
-    panel => {
-      let state = radioReducer(start(), {
-        type: 'tune',
-        band: 'air',
-        index: 1,
-      });
-      state = radioReducer(state, { type: 'togglePanel', panel });
-      const tuned = radioReducer(state, { type: 'step', delta: 1 });
-      expect(tuned.panel).toBeNull();
-      expect(currentStation(tuned).id).toBe('migros-ferien');
-      const next = radioReducer(tuned, { type: 'step', delta: 1 });
-      expect(currentStation(next).id).toBe('travelhouse');
-    },
-  );
-
-  it('tunes in when the band of the open panel is pressed', () => {
-    const state = initialRadioState('');
-    const tuned = radioReducer(state, { type: 'switchBand', band: state.band });
-    expect(tuned.panel).toBeNull();
-    expect(tuned.tuneCount).toBe(1);
-    expect(currentStation(tuned).id).toBe('hotelplan');
   });
 });
 
 describe('station URL', () => {
-  it('starts on the station named in the query', () => {
+  it('starts on the project named in the query', () => {
     const state = initialRadioState('?station=ai-config');
-    expect(state.band).toBe('fm');
-    expect(currentStation(state).id).toBe('ai-config');
+    expect(state.mode).toEqual({ type: 'station', band: 'fm' });
+    expect(currentStation(state)?.id).toBe('ai-config');
   });
 
   it('falls back to the ABOUT panel for an unknown id', () => {
     expect(initialRadioState('?station=nope')).toEqual(initialRadioState(''));
   });
 
-  it('writes the current station and keeps other parameters', () => {
-    const state = radioReducer(start(), {
-      type: 'tune',
-      band: 'air',
-      index: 1,
-    });
+  it('writes the chosen project and keeps other parameters', () => {
+    const state = run(start(), { type: 'tune', band: 'air', index: 1 });
     const search = stationSearch(state, '?utm_source=cv&station=hotelplan');
     const params = new URLSearchParams(search);
     expect(params.get('station')).toBe('migros-ferien');
     expect(params.get('utm_source')).toBe('cv');
-    expect(initialRadioState(search)).toMatchObject({
-      band: 'air',
-      selected: { air: 1 },
-    });
+    expect(currentStation(initialRadioState(search))?.id).toBe('migros-ferien');
+  });
+
+  it('removes the project when none is chosen', () => {
+    const band = run(start(), { type: 'pressBand', band: 'fm' });
+    expect(stationSearch(band, '?station=hotelplan&utm_source=cv')).toBe(
+      '?utm_source=cv',
+    );
+    expect(stationSearch(band, '?station=hotelplan')).toBe('');
   });
 });
 
 describe('legacy paths', () => {
   it('opens the matching panel for paths of the previous site', () => {
-    expect(initialRadioState('', '/about').panel).toBe('about');
-    expect(initialRadioState('', '/Contact/').panel).toBe('contact');
-    expect(initialRadioState('', '/projects').panel).toBe('guide');
+    expect(activePanel(initialRadioState('', '/about'))).toBe('about');
+    expect(activePanel(initialRadioState('', '/Contact/'))).toBe('contact');
+    expect(activePanel(initialRadioState('', '/projects'))).toBe('guide');
   });
 
   it('sends the old skills page to the TV toolbox', () => {
     expect(legacyTvChannel('/skills/')).toBe('toolbox');
-    expect(initialRadioState('', '/skills').panel).toBe('about');
+    expect(activePanel(initialRadioState('', '/skills'))).toBe('about');
     expect(legacyTvChannel('/about')).toBeNull();
   });
 
@@ -162,10 +199,11 @@ describe('legacy paths', () => {
     expect(legacyPanel('/')).toBeNull();
   });
 
-  it('combines a station query with a legacy path', () => {
+  it('opens the panel and remembers the project from the query', () => {
     const state = initialRadioState('?station=travelhouse', '/contact');
-    expect(currentStation(state).id).toBe('travelhouse');
-    expect(state.panel).toBe('contact');
+    expect(activePanel(state)).toBe('contact');
+    const air = run(state, { type: 'pressBand', band: 'air' });
+    expect(candidateStation(air)?.id).toBe('travelhouse');
   });
 });
 

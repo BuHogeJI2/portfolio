@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { type RadioState } from '@/radio/radio-state';
+import {
+  activeBand,
+  currentStation,
+  type RadioState,
+} from '@/radio/radio-state';
 import { RadioAudio } from './radio-audio';
 
-export function useRadioAudio(state: RadioState) {
+export function useRadioAudio(state: RadioState, tvOpen: boolean) {
   const [on, setOn] = useState(false);
   const [issue, setIssue] = useState(false);
   const engineRef = useRef<RadioAudio | null>(null);
@@ -21,12 +25,21 @@ export function useRadioAudio(state: RadioState) {
     previousRef.current = state;
     const engine = engineRef.current;
     if (!on || !engine || previous === state) return;
-    if (state.tuneCount !== previous.tuneCount) {
-      engine.tune(state.band, state.band !== previous.band);
+    const band = activeBand(state);
+    const bandSelected = band !== null && band !== activeBand(previous);
+    const station = currentStation(state);
+    if (state.tuneCount !== previous.tuneCount && station) {
+      engine.tune(station.band, bandSelected);
     } else if (state.printCount !== previous.printCount) {
-      engine.print(!state.panel && state.band === 'fm' ? 'sleeve' : 'paper');
+      engine.cardFlip();
+    } else if (state.mode !== previous.mode) {
+      engine.pressKey(bandSelected);
     }
   }, [state, on]);
+
+  useEffect(() => {
+    engineRef.current?.setDucked(tvOpen);
+  }, [tvOpen]);
 
   // Runs inside the click handler: browsers only start audio from a user gesture.
   const toggle = () => {
@@ -49,7 +62,8 @@ export function useRadioAudio(state: RadioState) {
       setIssue(false);
       return;
     }
-    engine.start(state.band);
+    engine.setDucked(tvOpen);
+    engine.start();
     setOn(true);
     setIssue(false);
   };

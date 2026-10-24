@@ -35,6 +35,22 @@
   }
 }
 
+/* ABOUT, CONTACT and GUIDE are cards from the station's card file, not printouts: they flip down. */
+.card {
+  animation: card-flip 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.12) backwards;
+  transform-origin: 50% 0;
+}
+
+@keyframes card-flip {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-70deg);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
 @keyframes feed-side {
   from {
     clip-path: inset(-24px 100% -24px 0);
@@ -56,6 +72,26 @@
   padding: 30px 16px 14px;
   border-radius: 0 0 6px 6px;
   box-shadow: 8px 8px 0 var(--amber);
+}
+
+/* An empty tray, not a printout: paler paper, a dashed edge and no shadow. */
+.blank {
+  padding: 30px 16px 16px;
+  border: 2px dashed var(--ink-muted);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  background: color-mix(in srgb, var(--cream) 72%, transparent);
+}
+
+.clear {
+  animation: clear 0.25s ease-out backwards;
+}
+
+@keyframes clear {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 .kicker {
@@ -498,6 +534,12 @@
     box-shadow: 14px 14px 0 var(--amber);
   }
 
+  .blank {
+    padding: 22px 24px 24px;
+    border-top: 2px dashed var(--ink-muted);
+    border-radius: 6px;
+  }
+
   .title {
     font-size: 32px;
   }
@@ -544,6 +586,8 @@
 @media (prefers-reduced-motion: reduce) {
   .feed,
   .settle,
+  .card,
+  .clear,
   .static {
     animation: none;
   }

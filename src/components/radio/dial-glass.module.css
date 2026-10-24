@@ -46,6 +46,13 @@
   white-space: nowrap;
 }
 
+/* On mobile the names are the station keys; the invisible extension gives a 44px touch target. */
+.stationLabel::before {
+  content: '';
+  position: absolute;
+  inset: -6px -2px -21px;
+}
+
 .stationLabel:hover {
   color: var(--cream);
 }
@@ -63,6 +70,7 @@
   background: var(--amber);
   box-shadow: 0 0 10px var(--amber);
   transition: left 0.7s var(--spring);
+  pointer-events: none;
 }
 
 .unit {

@@ -1,4 +1,5 @@
 import { cx } from '@/lib/cx';
+import { type Station } from '@/radio/stations';
 import { type RadioController } from '@/radio/use-radio';
 import {
   BackToDial,
@@ -11,12 +12,13 @@ import { StationArt } from './station-art';
 import styles from './paper.module.css';
 
 type SleeveProps = {
+  station: Station;
   radio: RadioController;
   onTv: (channelId: string) => void;
 };
 
-export function Sleeve({ radio, onTv }: SleeveProps) {
-  const { station, actions } = radio;
+export function Sleeve({ station, radio, onTv }: SleeveProps) {
+  const { actions } = radio;
 
   return (
     <article className={cx(styles.sheet, styles.sleeve)}>

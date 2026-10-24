@@ -1,25 +1,35 @@
 import { BANDS, type BandId, type PanelId, type Station } from './stations';
 
+/**
+ * What the radio has on. `band` is a band key down with no project chosen yet; `station` is a
+ * chosen project of that band, whose index lives in `RadioState.remembered`.
+ */
+export type RadioMode =
+  | { type: 'idle' }
+  | { type: 'panel'; panel: PanelId }
+  | { type: 'band'; band: BandId }
+  | { type: 'station'; band: BandId };
+
 export type RadioState = {
-  band: BandId;
-  selected: Record<BandId, number>;
-  panel: PanelId | null;
+  mode: RadioMode;
+  /** The last project of each band; the knob starts from it when a band key is down. */
+  remembered: Record<BandId, number>;
   /** Grows on every tune that prints; a reprint of the same pass grows it too. */
   tuneCount: number;
-  /** Grows whenever the printed output changes, so the paper feed animation restarts. */
+  /** Grows whenever a new sheet prints, so its animation restarts. Clearing the paper never grows it. */
   printCount: number;
 };
 
 export type RadioAction =
   | { type: 'tune'; band: BandId; index: number }
   | { type: 'step'; delta: number }
-  | { type: 'switchBand'; band: BandId }
+  | { type: 'pressBand'; band: BandId }
   | { type: 'togglePanel'; panel: PanelId }
   | { type: 'closePanel' };
 
-export const DEFAULT_BAND: BandId = 'air';
-
 export const DEFAULT_PANEL: PanelId = 'about';
+
+const IDLE: RadioMode = { type: 'idle' };
 
 const STATION_PARAM = 'station';
 
@@ -41,13 +51,15 @@ function wrap(index: number, length: number): number {
 
 function tune(state: RadioState, band: BandId, index: number): RadioState {
   const next = wrap(index, BANDS[band].stations.length);
-  const same = band === state.band && next === state.selected[band];
-  // FM has nothing to reprint; on AIR a repeated tune prints the boarding pass again.
-  if (same && !state.panel && band === 'fm') return state;
+  const same =
+    state.mode.type === 'station' &&
+    state.mode.band === band &&
+    next === state.remembered[band];
+  // A lit FM preset works like a latching key and pops back out; on AIR it prints the pass again.
+  if (same && band === 'fm') return { ...state, mode: { type: 'band', band } };
   return {
-    band,
-    selected: { ...state.selected, [band]: next },
-    panel: null,
+    mode: { type: 'station', band },
+    remembered: { ...state.remembered, [band]: next },
     tuneCount: state.tuneCount + 1,
     printCount: state.printCount + 1,
   };
@@ -58,33 +70,59 @@ export function radioReducer(
   state: RadioState,
   action: RadioAction,
 ): RadioState {
+  const { mode } = state;
   switch (action.type) {
     case 'tune':
       return tune(state, action.band, action.index);
     case 'step':
-      // Leaving a panel tunes in to the remembered station; nothing on the radio was lit to step from.
-      return tune(
-        state,
-        state.band,
-        state.selected[state.band] + (state.panel ? 0 : action.delta),
-      );
-    case 'switchBand':
-      if (action.band === state.band && !state.panel) return state;
-      return tune(state, action.band, state.selected[action.band]);
+      // Without a band key down there is nothing to tune.
+      if (mode.type === 'band')
+        return tune(state, mode.band, state.remembered[mode.band]);
+      if (mode.type === 'station')
+        return tune(
+          state,
+          mode.band,
+          state.remembered[mode.band] + action.delta,
+        );
+      return state;
+    case 'pressBand':
+      // A band key latches like a real one: pressing it again releases it.
+      if (activeBand(state) === action.band) return { ...state, mode: IDLE };
+      return { ...state, mode: { type: 'band', band: action.band } };
     case 'togglePanel':
+      if (activePanel(state) === action.panel) return { ...state, mode: IDLE };
       return {
         ...state,
-        panel: state.panel === action.panel ? null : action.panel,
+        mode: { type: 'panel', panel: action.panel },
         printCount: state.printCount + 1,
       };
     case 'closePanel':
-      if (!state.panel) return state;
-      return { ...state, panel: null, printCount: state.printCount + 1 };
+      return mode.type === 'panel' ? { ...state, mode: IDLE } : state;
   }
 }
 
-export function currentStation(state: RadioState): Station {
-  return BANDS[state.band].stations[state.selected[state.band]];
+/** The band whose key is down, with or without a chosen project. */
+export function activeBand(state: RadioState): BandId | null {
+  const { mode } = state;
+  return mode.type === 'band' || mode.type === 'station' ? mode.band : null;
+}
+
+export function activePanel(state: RadioState): PanelId | null {
+  return state.mode.type === 'panel' ? state.mode.panel : null;
+}
+
+/** The chosen project, or null when none is on the paper. */
+export function currentStation(state: RadioState): Station | null {
+  const { mode } = state;
+  if (mode.type !== 'station') return null;
+  return BANDS[mode.band].stations[state.remembered[mode.band]];
+}
+
+/** The project the knob tunes in to while a band key is down and nothing is chosen yet. */
+export function candidateStation(state: RadioState): Station | null {
+  const { mode } = state;
+  if (mode.type !== 'band') return null;
+  return BANDS[mode.band].stations[state.remembered[mode.band]];
 }
 
 function findStation(id: string): { band: BandId; index: number } | null {
@@ -97,31 +135,30 @@ function findStation(id: string): { band: BandId; index: number } | null {
 
 /**
  * Builds the starting state from `?station=<id>` and from a path of the previous site, ignoring unknown values.
- * Without a valid station the radio opens on the ABOUT panel, so the visitor prints the first station.
+ * Without a valid station the radio opens on the ABOUT panel, so the visitor prints the first project.
  */
 export function initialRadioState(search: string, pathname = '/'): RadioState {
   const id = new URLSearchParams(search).get(STATION_PARAM);
   const found = id ? findStation(id) : null;
-  const state: RadioState = {
-    band: DEFAULT_BAND,
-    selected: { fm: 0, air: 0 },
-    panel: legacyPanel(pathname) ?? (found ? null : DEFAULT_PANEL),
-    tuneCount: 0,
-    printCount: 0,
-  };
-  if (!found) return state;
-  return {
-    ...state,
-    band: found.band,
-    selected: { ...state.selected, [found.band]: found.index },
-  };
+  const panel = legacyPanel(pathname);
+  const remembered = { fm: 0, air: 0 };
+  if (found) remembered[found.band] = found.index;
+  const mode: RadioMode = panel
+    ? { type: 'panel', panel }
+    : found
+      ? { type: 'station', band: found.band }
+      : { type: 'panel', panel: DEFAULT_PANEL };
+  return { mode, remembered, tuneCount: 0, printCount: 0 };
 }
 
-/** Returns `search` with the station parameter set to the current station, keeping other parameters. */
+/** Returns `search` with the station parameter set to the chosen project, or removed without one; keeps other parameters. */
 export function stationSearch(state: RadioState, search: string): string {
   const params = new URLSearchParams(search);
-  params.set(STATION_PARAM, currentStation(state).id);
-  return `?${params.toString()}`;
+  const station = currentStation(state);
+  if (station) params.set(STATION_PARAM, station.id);
+  else params.delete(STATION_PARAM);
+  const query = params.toString();
+  return query ? `?${query}` : '';
 }
 
 function normalizePath(pathname: string): string {

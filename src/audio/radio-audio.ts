@@ -9,7 +9,7 @@ type NavigatorWithAudioSession = Navigator & {
   audioSession?: { type: string };
 };
 
-// Am, F, G, Em: one chord per bar. FM plays them as a lo-fi loop, AIR as a slow sine pad.
+// Am, F, G, Em: one chord per bar, played as a lo-fi loop on both bands.
 const CHORDS = [
   [220.0, 261.63, 329.63, 392.0],
   [174.61, 220.0, 261.63, 329.63],
@@ -20,17 +20,14 @@ const BAR_SECONDS = 2.4;
 const KICK_BEATS = [0, 0.6, 1.2, 1.8];
 const LOOKAHEAD_SECONDS = 1;
 const SCHEDULE_MS = 400;
-const BUS_LEVEL = 0.5;
+const BED_LEVEL = 0.5;
+// Under the TV the music steps back so its switch and channel sounds can be heard.
+const DUCKED_LEVEL = BED_LEVEL * 0.45;
+const DUCK_FADE = 0.3;
 const START_FADE = 1.5;
-const BAND_FADE = 0.8;
 const STOP_FADE = 0.4;
-const BELL_DELAY = 3.5;
-const BELL_NOTES: Array<[number, number]> = [
-  [659.25, 0],
-  [523.25, 0.55],
-];
 const PAPER_DELAY_TUNE = 0.35;
-const PAPER_DELAY_PANEL = 0.1;
+const CARD_DELAY = 0.05;
 const SLEEVE_DELAY = 0.25;
 const RUNNING_CHECK_MS = 1200;
 
@@ -44,21 +41,46 @@ function stopAll(sources: AudioScheduledSourceNode[]) {
   }
 }
 
+type NoiseShape = {
+  filter?: BiquadFilterType;
+  from: number;
+  to?: number;
+  q?: number;
+  volume: number;
+  attack?: number;
+  hold?: number;
+  release: number;
+  delay?: number;
+};
+
+type ToneShape = {
+  type: OscillatorType;
+  from: number;
+  to?: number;
+  lowpass: number;
+  volume: number;
+  attack?: number;
+  hold?: number;
+  release: number;
+  delay?: number;
+};
+
+const SILENT = 0.0001;
+
 /**
- * Synthesized radio sound: FM and AIR beds that crossfade on band change, and short tuning effects.
- * Starts only from a user gesture through `start`.
+ * Synthesized radio sound: one lo-fi music bed shared by both bands, short tuning effects and the TV's
+ * switch sounds. Starts only from a user gesture through `start`.
  */
 export class RadioAudio {
   private readonly options: RadioAudioOptions;
   private ctx: AudioContext | null = null;
   private noise: AudioBuffer | null = null;
   private crackle: AudioBuffer | null = null;
-  private fmBus: GainNode | null = null;
-  private airBus: GainNode | null = null;
+  private bedBus: GainNode | null = null;
   private fxBus: GainNode | null = null;
   private beds: AudioScheduledSourceNode[] = [];
   private effects: AudioScheduledSourceNode[] = [];
-  private bell: AudioScheduledSourceNode[] = [];
+  private ducked = false;
   private loopTimer = 0;
   private runningTimer = 0;
   private bar = 0;
@@ -70,7 +92,7 @@ export class RadioAudio {
     this.options = options;
   }
 
-  start(band: BandId) {
+  start() {
     this.generation++;
     const preferred = navigator as NavigatorWithAudioSession;
     if (preferred.audioSession) {
@@ -84,15 +106,14 @@ export class RadioAudio {
 
     const ctx = this.context();
     const now = ctx.currentTime;
-    this.fmBus = this.bus(1100);
-    this.airBus = this.bus(1600);
+    this.bedBus = this.bus(1100);
 
     const vinyl = ctx.createBufferSource();
     const vinylGain = ctx.createGain();
     vinyl.buffer = this.crackle;
     vinyl.loop = true;
     vinylGain.gain.value = 0.5;
-    vinyl.connect(vinylGain).connect(this.fmBus);
+    vinyl.connect(vinylGain).connect(this.bedBus);
     vinyl.start();
     this.beds = [vinyl];
 
@@ -100,8 +121,7 @@ export class RadioAudio {
     this.nextBarTime = now + 0.1;
     this.scheduleBars();
     this.startLoop();
-    this.crossfade(band, START_FADE);
-    if (band === 'air') this.scheduleBell();
+    this.fadeBed(START_FADE);
     document.addEventListener('visibilitychange', this.onVisibility);
     this.checkRunning();
   }
@@ -112,19 +132,16 @@ export class RadioAudio {
     window.clearTimeout(this.runningTimer);
     document.removeEventListener('visibilitychange', this.onVisibility);
     this.cancelEffects();
-    this.cancelBell();
     const ctx = this.ctx;
-    if (!ctx || !this.fmBus || !this.airBus) return;
-    for (const bus of [this.fmBus, this.airBus]) {
-      bus.gain.cancelScheduledValues(ctx.currentTime);
-      bus.gain.setValueAtTime(bus.gain.value, ctx.currentTime);
-      bus.gain.linearRampToValueAtTime(0, ctx.currentTime + STOP_FADE);
-    }
+    const bus = this.bedBus;
+    if (!ctx || !bus) return;
+    bus.gain.cancelScheduledValues(ctx.currentTime);
+    bus.gain.setValueAtTime(bus.gain.value, ctx.currentTime);
+    bus.gain.linearRampToValueAtTime(0, ctx.currentTime + STOP_FADE);
     const beds = this.beds;
     window.setTimeout(() => stopAll(beds), STOP_FADE * 1000 + 100);
     this.beds = [];
-    this.fmBus = null;
-    this.airBus = null;
+    this.bedBus = null;
   }
 
   dispose() {
@@ -139,63 +156,155 @@ export class RadioAudio {
     this.resumeScheduling();
   }
 
+  /** Keeps the music lower while the TV is on; remembered across start and stop. */
+  setDucked(ducked: boolean) {
+    if (this.ducked === ducked) return;
+    this.ducked = ducked;
+    this.fadeBed(DUCK_FADE);
+  }
+
   tune(band: BandId, bandChanged: boolean) {
-    if (!this.fmBus) return;
-    this.context();
-    this.cancelEffects();
-    if (bandChanged) {
-      this.crossfade(band, BAND_FADE);
-      if (band === 'air') this.scheduleBell();
-      else this.cancelBell();
-      this.selectorThud();
-    }
+    if (!this.ready()) return;
+    if (bandChanged) this.selectorThud();
     this.stationClick();
     if (band === 'air') this.paperFeed(PAPER_DELAY_TUNE);
     else this.sleeveDown(SLEEVE_DELAY);
   }
 
-  print(output: 'paper' | 'sleeve') {
-    if (!this.fmBus) return;
-    this.context();
-    this.cancelEffects();
+  /** A panel card (ABOUT, CONTACT, GUIDE) flips down. */
+  cardFlip() {
+    if (!this.ready()) return;
     this.detent();
-    if (output === 'paper') this.paperFeed(PAPER_DELAY_PANEL);
-    else this.sleeveDown(PAPER_DELAY_PANEL);
+    this.burst({
+      from: 1800,
+      to: 700,
+      volume: 0.07,
+      release: 0.06,
+      delay: CARD_DELAY,
+    });
+    this.burst({
+      filter: 'lowpass',
+      from: 700,
+      to: 300,
+      volume: 0.06,
+      release: 0.06,
+      delay: CARD_DELAY + 0.16,
+    });
   }
 
-  // An old set: a relay thunk and a short degauss hum, then the picture fizzes in.
+  /** A key goes down or up without printing: a band key lands with a thud, a release only clicks. */
+  pressKey(bandSelected: boolean) {
+    if (!this.ready()) return;
+    if (bandSelected) this.selectorThud();
+    else this.detent();
+  }
+
+  // The power button, then the tube warming up: a low degauss buzz that fades while the picture fizzes in.
   tvOn() {
-    if (!this.fmBus) return;
-    this.context();
-    this.cancelEffects();
-    this.noiseBurst(260, 110, 0.09, 0.4, 0.7, 0, 'lowpass');
-    this.tone('sawtooth', 58, 52, 0.7, 0.07, 0.03, 260);
-    this.noiseBurst(3800, 2600, 0.35, 0.05, 0.6, 0.12);
+    if (!this.ready()) return;
+    this.powerButton(500);
+    this.tone({
+      type: 'sawtooth',
+      from: 60,
+      lowpass: 320,
+      volume: 0.13,
+      attack: 0.06,
+      hold: 0.12,
+      release: 0.9,
+      delay: 0.05,
+    });
+    this.tone({
+      type: 'square',
+      from: 120,
+      lowpass: 480,
+      volume: 0.035,
+      attack: 0.06,
+      release: 0.55,
+      delay: 0.05,
+    });
+    this.burst({
+      filter: 'highpass',
+      from: 3500,
+      volume: 0.06,
+      attack: 0.18,
+      hold: 0.15,
+      release: 0.35,
+      delay: 0.2,
+    });
   }
 
-  // The power switch click, a dry relay drop and a short fading static tail.
+  // The power button, then the picture collapsing: a short falling tone and a faint static tail.
   tvOff() {
-    if (!this.fmBus) return;
-    this.context();
-    this.cancelEffects();
-    this.noiseBurst(2600, 2200, 0.02, 0.3, 5);
-    this.noiseBurst(220, 100, 0.08, 0.35, 0.7, 0.03, 'lowpass');
-    this.noiseBurst(3200, 1400, 0.22, 0.05, 0.6, 0.05);
+    if (!this.ready()) return;
+    this.powerButton(800);
+    this.tone({
+      type: 'triangle',
+      from: 700,
+      to: 70,
+      lowpass: 1400,
+      volume: 0.05,
+      attack: 0.01,
+      hold: 0.2,
+      release: 0.22,
+      delay: 0.03,
+    });
+    this.burst({
+      filter: 'highpass',
+      from: 3000,
+      volume: 0.04,
+      attack: 0.01,
+      hold: 0.04,
+      release: 0.22,
+      delay: 0.03,
+    });
   }
 
-  // A rotary channel selector: one mechanical clunk, then a burst of static between channels.
+  // A rotary channel selector: a click as it leaves the detent and a heavier clunk as it lands.
   tvChannel() {
-    if (!this.fmBus) return;
-    this.context();
-    this.cancelEffects();
-    this.noiseBurst(1800, 1200, 0.018, 0.32, 4);
-    this.noiseBurst(320, 140, 0.07, 0.3, 0.7, 0.008, 'lowpass');
-    this.noiseBurst(4200, 3000, 0.18, 0.09, 0.5, 0.04);
+    if (!this.ready()) return;
+    this.burst({
+      filter: 'highpass',
+      from: 3200,
+      volume: 0.3,
+      release: 0.012,
+    });
+    this.burst({ from: 1300, to: 800, q: 6, volume: 0.4, release: 0.05 });
+    this.burst({
+      filter: 'highpass',
+      from: 1800,
+      volume: 0.03,
+      attack: 0.01,
+      hold: 0.04,
+      release: 0.04,
+      delay: 0.015,
+    });
+    this.burst({
+      from: 750,
+      to: 450,
+      q: 4,
+      volume: 0.35,
+      release: 0.07,
+      delay: 0.07,
+    });
+    this.burst({
+      filter: 'lowpass',
+      from: 200,
+      volume: 0.35,
+      release: 0.09,
+      delay: 0.07,
+    });
+    this.burst({
+      filter: 'highpass',
+      from: 2600,
+      volume: 0.2,
+      release: 0.01,
+      delay: 0.07,
+    });
   }
 
   private onVisibility = () => {
     const ctx = this.ctx;
-    if (!ctx || !this.fmBus) return;
+    if (!ctx || !this.bedBus) return;
     if (document.hidden) {
       window.clearInterval(this.loopTimer);
       ctx.suspend().catch(() => {});
@@ -207,12 +316,12 @@ export class RadioAudio {
   // Shared by tab return and retry: either may follow a suspend that stopped the scheduler.
   private resumeScheduling() {
     const ctx = this.ctx;
-    if (!ctx || !this.fmBus) return;
+    if (!ctx || !this.bedBus) return;
     const generation = this.generation;
     ctx
       .resume()
       .then(() => {
-        if (generation !== this.generation || !this.fmBus) return;
+        if (generation !== this.generation || !this.bedBus) return;
         // Restart from "now" instead of catching up on bars missed while suspended.
         this.nextBarTime = Math.max(this.nextBarTime, ctx.currentTime + 0.1);
         this.startLoop();
@@ -250,7 +359,7 @@ export class RadioAudio {
   private checkRunning() {
     window.clearTimeout(this.runningTimer);
     this.runningTimer = window.setTimeout(() => {
-      if (this.ctx && this.fmBus && this.ctx.state !== 'running')
+      if (this.ctx && this.bedBus && this.ctx.state !== 'running')
         this.options.onIssue();
     }, RUNNING_CHECK_MS);
   }
@@ -280,32 +389,37 @@ export class RadioAudio {
     this.loopTimer = window.setInterval(() => this.scheduleBars(), SCHEDULE_MS);
   }
 
-  private crossfade(band: BandId, seconds: number) {
+  private fadeBed(seconds: number) {
     const ctx = this.ctx;
-    if (!ctx || !this.fmBus || !this.airBus) return;
-    const targets: Array<[GainNode, number]> = [
-      [this.fmBus, band === 'fm' ? BUS_LEVEL : 0],
-      [this.airBus, band === 'air' ? BUS_LEVEL : 0],
-    ];
-    for (const [bus, target] of targets) {
-      bus.gain.cancelScheduledValues(ctx.currentTime);
-      bus.gain.setValueAtTime(bus.gain.value, ctx.currentTime);
-      bus.gain.linearRampToValueAtTime(target, ctx.currentTime + seconds);
-    }
+    const bus = this.bedBus;
+    if (!ctx || !bus) return;
+    bus.gain.cancelScheduledValues(ctx.currentTime);
+    bus.gain.setValueAtTime(bus.gain.value, ctx.currentTime);
+    bus.gain.linearRampToValueAtTime(
+      this.ducked ? DUCKED_LEVEL : BED_LEVEL,
+      ctx.currentTime + seconds,
+    );
+  }
+
+  // Every cue starts from a running context and replaces the previous one, so fast clicks never stack.
+  private ready(): boolean {
+    if (!this.bedBus) return false;
+    this.context();
+    this.cancelEffects();
+    return true;
   }
 
   // Schedules every bar that starts within the look-ahead window, so timer jitter never leaves gaps.
   private scheduleBars() {
     const ctx = this.ctx;
-    const fm = this.fmBus;
-    const air = this.airBus;
-    if (!ctx || !fm || !air) return;
+    const bed = this.bedBus;
+    if (!ctx || !bed) return;
     while (this.nextBarTime < ctx.currentTime + LOOKAHEAD_SECONDS) {
       const start = this.nextBarTime;
       const chord = CHORDS[this.bar % CHORDS.length];
       chord.forEach((freq, i) => {
         this.note(
-          fm,
+          bed,
           i === 0 ? 'sine' : 'triangle',
           i === 0 ? freq / 2 : freq,
           12,
@@ -316,20 +430,10 @@ export class RadioAudio {
             release: BAR_SECONDS + 0.2,
           },
         );
-        this.note(
-          air,
-          'sine',
-          i === 0 ? freq / 2 : freq * (i === 3 ? 2 : 1),
-          8,
-          start,
-          {
-            attack: 0.9,
-            level: i === 0 ? 0.1 : 0.05,
-            release: BAR_SECONDS + 0.9,
-          },
-        );
       });
-      KICK_BEATS.forEach((beat, i) => this.kick(fm, start + beat, i % 2 === 1));
+      KICK_BEATS.forEach((beat, i) =>
+        this.kick(bed, start + beat, i % 2 === 1),
+      );
       this.bar++;
       this.nextBarTime += BAR_SECONDS;
     }
@@ -370,122 +474,144 @@ export class RadioAudio {
     osc.stop(time + 0.3);
   }
 
-  // One quiet two-note terminal chime shortly after entering AIR; nothing recurring.
-  private scheduleBell() {
-    const ctx = this.ctx;
-    const air = this.airBus;
-    if (!ctx || !air) return;
-    this.cancelBell();
-    const start = ctx.currentTime + BELL_DELAY;
-    this.bell = BELL_NOTES.map(([freq, offset]) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const time = start + offset;
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0, time);
-      gain.gain.linearRampToValueAtTime(0.09, time + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, time + 1.8);
-      osc.connect(gain).connect(air);
-      osc.start(time);
-      osc.stop(time + 1.9);
-      return osc;
-    });
-  }
-
-  private cancelBell() {
-    stopAll(this.bell);
-    this.bell = [];
-  }
-
   // A new cue replaces the previous one, so fast tuning never stacks sounds.
   private cancelEffects() {
     stopAll(this.effects);
     this.effects = [];
   }
 
-  private noiseBurst(
-    from: number,
-    to: number,
-    duration: number,
-    volume: number,
-    q: number,
+  // Filtered white noise with a short attack, an optional flat hold and an exponential release.
+  private burst({
+    filter = 'bandpass',
+    from,
+    to = from,
+    q = 0.7,
+    volume,
+    attack = 0.002,
+    hold = 0,
+    release,
     delay = 0,
-    type: BiquadFilterType = 'bandpass',
-  ) {
+  }: NoiseShape) {
     const ctx = this.context();
     const start = ctx.currentTime + delay;
+    const end = start + attack + hold + release;
     const source = ctx.createBufferSource();
-    const filter = ctx.createBiquadFilter();
+    const node = ctx.createBiquadFilter();
     const gain = ctx.createGain();
     source.buffer = this.noise;
-    filter.type = type;
-    filter.Q.value = q;
-    filter.frequency.setValueAtTime(from, start);
-    filter.frequency.exponentialRampToValueAtTime(to, start + duration);
-    gain.gain.setValueAtTime(volume, start);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    source.connect(filter).connect(gain).connect(this.effectsBus());
+    node.type = filter;
+    node.Q.value = q;
+    node.frequency.setValueAtTime(from, start);
+    node.frequency.exponentialRampToValueAtTime(to, end);
+    this.envelope(gain, start, volume, attack, hold, end);
+    source.connect(node).connect(gain).connect(this.effectsBus());
     source.start(start, Math.random());
-    source.stop(start + duration + 0.05);
+    source.stop(end + 0.05);
+    this.track(source);
+  }
+
+  private tone({
+    type,
+    from,
+    to = from,
+    lowpass,
+    volume,
+    attack = 0.02,
+    hold = 0,
+    release,
+    delay = 0,
+  }: ToneShape) {
+    const ctx = this.context();
+    const start = ctx.currentTime + delay;
+    const end = start + attack + hold + release;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, start);
+    osc.frequency.exponentialRampToValueAtTime(to, end);
+    filter.type = 'lowpass';
+    filter.frequency.value = lowpass;
+    this.envelope(gain, start, volume, attack, hold, end);
+    osc.connect(filter).connect(gain).connect(this.effectsBus());
+    osc.start(start);
+    osc.stop(end + 0.05);
+    this.track(osc);
+  }
+
+  private envelope(
+    gain: GainNode,
+    start: number,
+    volume: number,
+    attack: number,
+    hold: number,
+    end: number,
+  ) {
+    gain.gain.setValueAtTime(SILENT, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + attack);
+    gain.gain.setValueAtTime(volume, start + attack + hold);
+    gain.gain.exponentialRampToValueAtTime(SILENT, end);
+  }
+
+  private track(source: AudioScheduledSourceNode) {
     this.effects.push(source);
     source.onended = () => {
       this.effects = this.effects.filter(effect => effect !== source);
     };
   }
 
-  private tone(
-    type: OscillatorType,
-    from: number,
-    to: number,
-    duration: number,
-    volume: number,
-    delay: number,
-    lowpass: number,
-  ) {
-    const ctx = this.context();
-    const start = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(from, start);
-    osc.frequency.exponentialRampToValueAtTime(to, start + duration);
-    filter.type = 'lowpass';
-    filter.frequency.value = lowpass;
-    gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(volume, start + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    osc.connect(filter).connect(gain).connect(this.effectsBus());
-    osc.start(start);
-    osc.stop(start + duration + 0.05);
-    this.effects.push(osc);
-    osc.onended = () => {
-      this.effects = this.effects.filter(effect => effect !== osc);
-    };
-  }
-
   private detent() {
-    this.noiseBurst(2500, 1800, 0.025, 0.25, 6);
+    this.burst({ from: 2500, to: 1800, q: 6, volume: 0.25, release: 0.025 });
   }
 
   private stationClick() {
     this.detent();
-    this.noiseBurst(500, 3200, 0.35, 0.12, 4);
+    this.burst({ from: 500, to: 3200, q: 4, volume: 0.12, release: 0.35 });
   }
 
   private selectorThud() {
-    this.noiseBurst(220, 120, 0.08, 0.35, 0.7, 0, 'lowpass');
+    this.burst({
+      filter: 'lowpass',
+      from: 220,
+      to: 120,
+      volume: 0.35,
+      release: 0.08,
+    });
   }
 
   // A soft card-on-table tap for FM sleeves, which are not printed.
   private sleeveDown(delay: number) {
-    this.noiseBurst(900, 300, 0.07, 0.06, 0.8, delay, 'lowpass');
+    this.burst({
+      filter: 'lowpass',
+      from: 900,
+      to: 300,
+      volume: 0.06,
+      release: 0.07,
+      delay,
+    });
   }
 
   private paperFeed(delay: number) {
     for (let i = 0; i < 10; i++) {
-      this.noiseBurst(4200, 3000, 0.05, 0.035, 3, delay + i * 0.07);
+      this.burst({
+        from: 4200,
+        to: 3000,
+        q: 3,
+        volume: 0.035,
+        release: 0.05,
+        delay: delay + i * 0.07,
+      });
     }
+  }
+
+  // The TV's push switch: a sharp tick over a short lowpassed knock; `knock` sets how deep it sounds.
+  private powerButton(knock: number) {
+    this.burst({
+      filter: 'highpass',
+      from: 2400,
+      volume: 0.25,
+      release: 0.008,
+    });
+    this.burst({ filter: 'lowpass', from: knock, volume: 0.5, release: 0.05 });
   }
 }

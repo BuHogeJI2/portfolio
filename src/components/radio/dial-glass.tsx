@@ -1,4 +1,5 @@
 import { useRef, type PointerEvent } from 'react';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { cx } from '@/lib/cx';
 import {
   BAND_IDS,
@@ -12,6 +13,7 @@ import { type RadioController } from '@/radio/use-radio';
 import { Flaps } from './flaps';
 import styles from './dial-glass.module.css';
 
+const DESKTOP = '(min-width: 1100px)';
 const SWIPE_DISTANCE = 40;
 const SWIPE_DOMINANCE = 2;
 
@@ -24,15 +26,15 @@ const TICKS = Array.from(
 );
 
 export function DialGlass({ radio }: { radio: RadioController }) {
-  if (radio.state.panel) return <StationIndex radio={radio} />;
-  return radio.state.band === 'fm' ? (
+  if (!radio.bandId) return <StationIndex radio={radio} />;
+  return radio.bandId === 'fm' ? (
     <FmScale radio={radio} />
   ) : (
     <AirRegister radio={radio} />
   );
 }
 
-// Shown while a panel is on: nothing is tuned, so the glass lists what each band plays.
+// Shown while no band key is down: the glass lists what each band plays.
 function StationIndex({ radio }: { radio: RadioController }) {
   return (
     <div className={cx(styles.glass, styles.index)}>
@@ -71,8 +73,10 @@ function StationIndex({ radio }: { radio: RadioController }) {
 type Swipe = { id: number; x: number; y: number };
 
 function FmScale({ radio }: { radio: RadioController }) {
-  const { state, band, actions } = radio;
-  const index = state.selected.fm;
+  const { station, actions } = radio;
+  const band = BANDS.fm;
+  // Desktop has preset keys for the same stations; on mobile the names on the dial are the keys.
+  const presetsShown = useMediaQuery(DESKTOP);
   const pointers = useRef(new Set<number>());
   const swipe = useRef<Swipe | null>(null);
 
@@ -133,23 +137,31 @@ function FmScale({ radio }: { radio: RadioController }) {
           {freq}
         </span>
       ))}
-      {band.stations.map((station, i) => (
+      {band.stations.map((item, i) => (
         <button
-          key={station.id}
+          key={item.id}
           type="button"
-          tabIndex={-1}
-          aria-hidden="true"
-          className={cx(styles.stationLabel, i === index && styles.current)}
-          style={{ left: `${dialPercent(station.freq)}%` }}
+          tabIndex={presetsShown ? -1 : undefined}
+          aria-hidden={presetsShown || undefined}
+          aria-pressed={presetsShown ? undefined : station?.id === item.id}
+          aria-label={item.title}
+          className={cx(
+            styles.stationLabel,
+            station?.id === item.id && styles.current,
+          )}
+          style={{ left: `${dialPercent(item.freq)}%` }}
           onClick={() => actions.tune('fm', i)}
         >
-          {station.shortName}
+          {item.shortName}
         </button>
       ))}
-      <span
-        className={styles.needle}
-        style={{ left: `${dialPercent(band.stations[index].freq)}%` }}
-      />
+      {/* No needle until a project is chosen, so the dial never looks tuned to one. */}
+      {station && (
+        <span
+          className={styles.needle}
+          style={{ left: `${dialPercent(station.freq)}%` }}
+        />
+      )}
       <span className={cx(styles.unit, 'desktop-only')} aria-hidden="true">
         MHz
       </span>
@@ -158,20 +170,21 @@ function FmScale({ radio }: { radio: RadioController }) {
 }
 
 function AirRegister({ radio }: { radio: RadioController }) {
-  const { state, band } = radio;
+  const { station } = radio;
+  const band = BANDS.air;
   return (
     <div className={cx(styles.glass, styles.register)}>
       <div className={styles.registerHead} aria-hidden="true">
         <span>AIR · {band.category}</span>
         <span className={styles.registerHint}>TAP TO PRINT</span>
       </div>
-      {band.stations.map((station, i) => (
+      {band.stations.map((item, i) => (
         <RegisterRow
-          key={station.id}
+          key={item.id}
           radio={radio}
-          station={station}
+          station={item}
           index={i}
-          active={i === state.selected.air}
+          active={station?.id === item.id}
         />
       ))}
     </div>

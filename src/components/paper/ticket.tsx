@@ -1,3 +1,4 @@
+import { type Station } from '@/radio/stations';
 import { type RadioController } from '@/radio/use-radio';
 import {
   BackToDial,
@@ -8,12 +9,13 @@ import {
 import styles from './paper.module.css';
 
 type TicketProps = {
+  station: Station;
   radio: RadioController;
   onTv: (channelId: string) => void;
 };
 
-export function Ticket({ radio, onTv }: TicketProps) {
-  const { station, actions } = radio;
+export function Ticket({ station, radio, onTv }: TicketProps) {
+  const { actions } = radio;
 
   return (
     <article className={styles.ticket}>
