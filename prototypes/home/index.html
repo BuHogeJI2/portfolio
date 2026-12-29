@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f2f1ec" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <title>Dmitry Demidovich</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#query">Skip to the question field</a>
+
+    <header class="header wrap">
+      <a class="brand" href="/" data-home>
+        <span class="glyph" data-glyph></span>
+        Dmitry Demidovich
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/explore/built" data-ask="built">Work</a>
+        <a href="/explore/experience" data-ask="experience">About</a>
+      </nav>
+    </header>
+
+    <main class="stage wrap">
+      <section class="hero" id="hero" aria-labelledby="headline">
+        <div class="intro">
+          <h1 id="headline" tabindex="-1">
+            <span>Building interfaces.</span>
+            <span>Engineering</span>
+            <span>with agents.</span>
+          </h1>
+          <p class="lead">
+            Software engineer building web platforms, developer tools and
+            agentic systems.
+          </p>
+        </div>
+        <div class="field">
+          <canvas id="field" aria-hidden="true"></canvas>
+        </div>
+        <div class="field-tools">
+          <button
+            class="tool"
+            id="open-wave"
+            type="button"
+            aria-expanded="false"
+            aria-controls="wave-tools"
+          >
+            Open the wave
+          </button>
+          <button class="tool" id="reset" type="button" hidden>Reset</button>
+          <div class="wave-tools" id="wave-tools" hidden>
+            <label class="density">
+              Dots
+              <input id="density" type="range" min="8" max="110" />
+              <output class="mono" id="dot-count" for="density"></output>
+            </label>
+            <button class="tool" id="shuffle" type="button">Shuffle</button>
+            <p class="note">
+              Pull the mesh. Your wave stays after you close it.
+            </p>
+          </div>
+        </div>
+        <div class="start">
+          <form class="ask" id="ask" role="search">
+            <span class="glyph" data-glyph></span>
+            <label for="query">Ask the agent</label>
+            <textarea
+              id="query"
+              rows="1"
+              maxlength="200"
+              autocomplete="off"
+              enterkeyhint="send"
+              placeholder="Ask about his work"
+              aria-describedby="mode"
+            ></textarea>
+            <button type="submit" aria-label="Send question">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 21V3M4 11l8-8 8 8" />
+              </svg>
+            </button>
+          </form>
+          <div class="caption mono">
+            <span>Suggested questions</span
+            ><span id="mode">Prepared answers</span>
+          </div>
+          <ul
+            class="questions"
+            id="questions"
+            aria-label="Suggested questions"
+          ></ul>
+        </div>
+      </section>
+
+      <section
+        class="workspace"
+        id="workspace"
+        aria-labelledby="question"
+        hidden
+      >
+        <div class="workspace-bar">
+          <button class="back" id="close" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M17 10H4M9 5l-5 5 5 5" />
+            </svg>
+            Portfolio
+          </button>
+          <p class="origin" id="origin"></p>
+        </div>
+        <div class="answer">
+          <div class="question-row">
+            <span class="glyph workspace-glyph" data-glyph></span>
+            <h2 id="question" tabindex="-1"></h2>
+          </div>
+          <div class="answer-stage">
+            <canvas id="display" aria-hidden="true"></canvas>
+          </div>
+          <div class="controls" id="controls"></div>
+          <div class="step" id="step" aria-live="polite"></div>
+        </div>
+        <div class="others">
+          <ul
+            class="questions"
+            id="others"
+            aria-label="Suggested questions"
+          ></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <ul aria-label="Contact">
+        <li><a href="/files/cv_demidovich_2026.pdf">CV</a></li>
+        <li><a href="https://github.com/BuHogeJI2">GitHub</a></li>
+        <li>
+          <a href="https://www.linkedin.com/in/d-demidovich/">LinkedIn</a>
+        </li>
+        <li>
+          <a href="https://www.upwork.com/freelancers/~0172bfbb89bd2d6d6b">
+            Upwork
+          </a>
+        </li>
+        <li><a href="mailto:dzmitrydziamidovich@gmail.com">Email</a></li>
+      </ul>
+    </footer>
+
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>
