@@ -1,10 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="18" fill="#0f172a" />
-  <path
-    fill="#f4efe7"
-    fill-rule="evenodd"
-    d="M16 14h14c11.2 0 19 7.2 19 18s-7.8 18-19 18H16V14Zm9 8v20h5c6.2 0 10-3.8 10-10s-3.8-10-10-10h-5Z"
-    clip-rule="evenodd"
-  />
-  <circle cx="49" cy="15" r="4" fill="#3e736d" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <rect width="180" height="180" fill="#f2f1ec" />
+  <g fill="#1a1b19">
+    <circle cx="12" cy="12" r="9.4" />
+    <circle cx="38" cy="12" r="7" />
+    <circle cx="64" cy="12" r="3.8" />
+    <circle cx="90" cy="12" r="1.8" />
+    <circle cx="116" cy="12" r="2" />
+    <circle cx="142" cy="12" r="2" />
+    <circle cx="168" cy="12" r="3.4" />
+    <circle cx="12" cy="38" r="10.8" />
+    <circle cx="38" cy="38" r="10.3" />
+    <circle cx="64" cy="38" r="6" />
+    <circle cx="90" cy="38" r="1.5" />
+    <circle cx="116" cy="38" r="2.1" />
+    <circle cx="142" cy="38" r="3.4" />
+    <circle cx="168" cy="38" r="6.1" />
+    <circle cx="12" cy="64" r="7.6" />
+    <circle cx="38" cy="64" r="9" />
+    <circle cx="64" cy="64" r="10.8" />
+    <circle cx="90" cy="64" r="3.3" />
+    <circle cx="116" cy="64" r="5.6" />
+    <circle cx="142" cy="64" r="4.7" />
+    <circle cx="168" cy="64" r="1.8" />
+    <circle cx="12" cy="90" r="3.1" />
+    <circle cx="38" cy="90" r="3.3" />
+    <circle cx="64" cy="90" r="6.5" />
+    <circle cx="90" cy="90" r="10" />
+    <circle cx="116" cy="90" r="3.7" />
+    <circle cx="142" cy="90" r="1.5" />
+    <circle cx="168" cy="90" r="1.5" />
+    <circle cx="12" cy="116" r="3" />
+    <circle cx="38" cy="116" r="3" />
+    <circle cx="64" cy="116" r="5.5" />
+    <circle cx="90" cy="116" r="6.1" />
+    <circle cx="116" cy="116" r="11" />
+    <circle cx="142" cy="116" r="7.3" />
+    <circle cx="168" cy="116" r="4.8" />
+    <circle cx="12" cy="142" r="4" />
+    <circle cx="38" cy="142" r="5.7" />
+    <circle cx="64" cy="142" r="2.1" />
+    <circle cx="90" cy="142" r="2.8" />
+    <circle cx="116" cy="142" r="8.5" />
+    <circle cx="142" cy="142" r="11" />
+    <circle cx="168" cy="142" r="9" />
+    <circle cx="12" cy="168" r="6.4" />
+    <circle cx="38" cy="168" r="2.6" />
+    <circle cx="64" cy="168" r="2.2" />
+    <circle cx="90" cy="168" r="2.1" />
+    <circle cx="116" cy="168" r="5.5" />
+    <circle cx="142" cy="168" r="9.3" />
+    <circle cx="168" cy="168" r="11.8" />
+  </g>
 </svg>
