@@ -39,10 +39,10 @@ work, experience, CV and contacts. Both paths should remain useful when the live
 7. **Runtime Inspector** — show what happened in a real run.
 8. **Release verification** — verify the complete experience on devices and the hosting preview.
 
-**Current stage** — [Home and motion](#phase-3--home-and-motion) and the
-[prepared workspace](#phase-4--prepared-workspace) are implemented in the app and
+**Current stage** — [Home and motion](#phase-3--home-and-motion), the
+[prepared workspace](#phase-4--prepared-workspace) and [standalone pages](#phase-5--standalone-pages) are implemented in the app and
 [local preview](../project-structure.md#prerendering-trial). Both answer locally. Real-device touch
-and keyboard review remains open. Standalone pages are next.
+and keyboard review remains open. Phase 6 depends on the harness integration decision.
 Dmitry approved the H1 examples, source checks and division of work on 30 December.
 The [joint H1 check](#parallel-harness-work) needs both implementations. Dmitry will decide the
 harness toolchain and integration approach separately with the harness agent.
@@ -274,10 +274,10 @@ must never appear to be a fresh run.
   stays on `radio-redesing`. Keep the [prototype](../../prototypes/home/) available for side-by-side
   comparison. From the repository root run `yarn vite prototypes/home --host 127.0.0.1 --port 5180`.
 - The prototype is standalone TypeScript and Canvas 2D. The portfolio is React 19 in StrictMode,
-  Vite 6, TypeScript, React Router 7 and Tailwind 3. EmailJS handles the form. There is no
-  existing live agent backend in this app.
-- Current entry points are `src/index.tsx`, `src/app.tsx` and `src/routes.tsx`. Current content sits
-  under `src/components/pages/`. Use the existing page and shared component boundaries.
+  Vite 6, TypeScript, React Router 7 and Tailwind 3. About and case studies provide direct email.
+  The app has no live agent backend.
+- Current entry points are `src/index.tsx`, `src/app.tsx` and `src/routes.tsx`. Content lives in
+  `src/content/` and `src/components/pages/`. Use the existing page and shared component boundaries.
 - Hosting is managed separately on Vercel. On December 23 direct requests for About, Skills and
   Projects returned 404 and the domain redirect conflicted with the canonical URL. Recheck on preview.
 
@@ -537,6 +537,11 @@ recovery and Inspector states at `/preview/answers`. Complete the
 - Suggested commit — `feat: add interactive prepared portfolio answers`
 
 #### Phase 5 — Standalone pages
+
+**Ready for review.** Work lists three full cases and supporting projects. About combines the CV,
+employment, technologies and direct contact. The static trial serves the legacy redirects and
+404 responses. Verify the [standalone page checks](../testing-and-quality.md#manual-checks-that-matter-here)
+on devices and the hosting preview. LinkedIn and Upwork require a manual profile check.
 
 - Apply D1–D4. Use `src/pages/`, `src/components/pages/` and `src/routes.tsx` for the index, case
   studies, About, the agreed contact path, redirects, 404 and route recovery. Connect the header to

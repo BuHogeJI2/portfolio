@@ -1,8 +1,5 @@
 import { useLocation, type RouteObject } from 'react-router-dom';
-import { ActionLink } from '@/components/base/action-link/action-link';
-import { Container } from '@/components/base/container/container';
-import { PageIntro } from '@/components/base/page-intro/page-intro';
-import { featuredProject as project } from '@/components/pages/projects/project.const';
+import { caseIds, casePath, cases } from '@/content/work';
 import App from '@/app';
 import { useSyncExternalStore } from 'react';
 import { RunPreview } from './run-preview';
@@ -11,14 +8,13 @@ import { suggestions } from '@/content/prepared';
 import { projects, workflow, experience } from '@/content/records';
 import { role } from '@/content/profile';
 
-const casePath = `/work/${project.id}`;
 const answerPath = '/explore/built';
 const { question, initial } = suggestions.built;
 const selected = projects[initial];
 
 const metadata = new Map([
   ['/', ['Dmitry Demidovich | Software Engineer', role]],
-  [casePath, [`${project.title} | Dmitry Demidovich`, project.summary]],
+
   [answerPath, [question, selected.text]],
   ['/explore/agents', [suggestions.agents.question, workflow.context.text]],
   [
@@ -37,24 +33,21 @@ const metadata = new Map([
     ],
   ],
   [
-    '/projects',
+    '/work',
     [
       'Work | Dmitry Demidovich',
-      'Selected travel platforms and booking interfaces.',
-    ],
-  ],
-  [
-    '/skills',
-    ['Skills | Dmitry Demidovich', 'Capabilities and development tools.'],
-  ],
-  [
-    '/contact',
-    [
-      'Contact | Dmitry Demidovich',
-      'Get in touch with Dmitry about a project.',
+      'Podcast feed, ai-config and travel search and booking.',
     ],
   ],
 ]);
+
+for (const id of caseIds) {
+  const item = cases[id];
+  metadata.set(casePath(id), [
+    item.name + ' | Dmitry Demidovich',
+    item.outcome,
+  ]);
+}
 
 export const paths = [...metadata.keys()];
 
@@ -93,27 +86,11 @@ function TrialLayout() {
   );
 }
 
-function ProjectCase() {
-  return (
-    <Container className="space-y-6">
-      <PageIntro
-        eyebrow="Case study"
-        title={project.title}
-        description={project.summary}
-      />
-      <p className="max-w-prose">{project.challenge}</p>
-      <p className="max-w-prose">{project.contribution}</p>
-      <ActionLink to={answerPath}>{question}</ActionLink>
-    </Container>
-  );
-}
-
 export const trialRoutes: RouteObject[] = [
   {
     ...rootRoute,
     element: <TrialLayout />,
     children: [
-      { path: casePath, element: <ProjectCase /> },
       { path: '/preview/answers', element: <RunPreview /> },
       ...rootRoute.children,
     ],

@@ -1,181 +1,87 @@
-import { ReactElement } from 'react';
-import { FaArrowRight } from 'react-icons/fa';
+import { useWorkspaceOpener } from '@/components/agent/visits';
+import { Link } from 'react-router-dom';
+import { Contact } from '@/components/base/contact';
+import { DotFigure } from '@/components/base/dot-figure';
 import { ActionLink } from '@/components/base/action-link/action-link';
-import { Image } from '@/components/base/image/image';
-import { PageIntro } from '@/components/base/page-intro/page-intro';
-import { SectionHeading } from '@/components/base/section-heading/section-heading';
-import { Surface } from '@/components/base/surface/surface';
-import { Tag } from '@/components/base/tag/tag';
-import {
-  aboutHighlights,
-  aboutStrengths,
-  yearOfBeginning,
-} from './about-me.const';
+import { role } from '@/content/profile';
+import { experience } from '@/content/records';
 import { sourceUrls } from '@/content/sources';
+import { careerLabel } from '@/agent/blocks/prepared';
 
-export function AboutMe(): ReactElement {
+const tools = [
+  ['Web interfaces', 'React, Next.js, TypeScript'],
+  ['Data and automation', 'GraphQL, Python, GitHub Actions'],
+  ['Coding agents', 'Claude Code, Codex'],
+];
+
+export function AboutMe() {
+  const saveFocus = useWorkspaceOpener('about-agents');
+
   return (
-    <div className="space-y-16 md:space-y-24">
-      <PageIntro
-        eyebrow="About"
-        title="Frontend engineering with a product mindset."
-        description="I turn complex requirements into clear, dependable interfaces—combining hands-on React delivery with thoughtful product decisions."
-        actions={
-          <>
-            <ActionLink to="/contact" size="large">
-              Contact me
-            </ActionLink>
-            <ActionLink
-              href={sourceUrls.cv}
-              download
-              variant="secondary"
-              size="large"
-            >
-              Download CV
-            </ActionLink>
-            <ActionLink to="/skills" variant="secondary" size="large">
-              Skills
-            </ActionLink>
-            <ActionLink to="/projects" variant="tertiary" size="large">
-              View projects
-              <FaArrowRight className="h-3.5 w-3.5" />
-            </ActionLink>
-          </>
-        }
-      />
-
-      <section
-        className="grid items-start gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"
-        aria-labelledby="about-story-title"
-      >
-        <Surface padding="none" variant="elevated" className="overflow-hidden">
-          <Image
-            imageSrc="/images/photos/d_demidovich_profile.webp"
-            alt="Studio portrait of Dmitry Demidovich"
-            width={1122}
-            height={1402}
-            className="aspect-[4/5] h-full w-full object-cover"
-            fallbackClassName="aspect-[4/5]"
-          />
-        </Surface>
-
-        <div className="space-y-6">
-          <SectionHeading
-            titleId="about-story-title"
-            eyebrow="My approach"
-            title="Useful software starts with understanding the real problem."
-            description="I care about the product behind the pixels: the user journey, the team maintaining it, and the business goal each interaction supports."
-          />
-
-          <Surface className="space-y-5 text-base leading-8 text-content-muted md:text-lg">
-            <p>
-              Since starting my frontend career in 2020, I have focused on
-              building modern, user-centred web applications with React and
-              TypeScript.
-            </p>
-            <p>
-              Much of that work has been in travel products, where interfaces
-              need to make dense information, interactive maps, advanced
-              filters, and booking flows feel straightforward.
-            </p>
-            <p>
-              I enjoy working where product thinking and engineering meet:
-              reducing complexity, establishing reusable patterns, and polishing
-              the moments that shape how a product feels to use.
-            </p>
-          </Surface>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Surface variant="subtle" padding="small">
-              <p className="text-3xl font-semibold tracking-tight text-content">
-                Since {yearOfBeginning}
-              </p>
-              <p className="mt-1 text-sm text-content-muted">
-                Building product interfaces
-              </p>
-            </Surface>
-            <Surface variant="subtle" padding="small">
-              <p className="text-3xl font-semibold tracking-tight text-content">
-                10+
-              </p>
-              <p className="mt-1 text-sm text-content-muted">
-                Products and projects contributed to
-              </p>
-            </Surface>
-          </div>
+    <div className="grid gap-y-10 lg:grid-cols-2 lg:gap-x-[7vw] lg:gap-y-16">
+      <div>
+        <p className="eyebrow">About</p>
+        <h1 className="mt-4 max-w-[10ch]">Dmitry Demidovich</h1>
+        <p className="mt-5 max-w-[32ch] font-display text-[clamp(1.375rem,2.15vw,2.25rem)] font-medium leading-tight tracking-tight">
+          {role}
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1">
+          <ActionLink href={sourceUrls.cv}>CV (PDF)</ActionLink>
+          <Link
+            id="about-agents"
+            onClick={saveFocus}
+            to="/explore/agents"
+            className="inline-flex min-h-11 items-center underline hover:no-underline"
+          >
+            How he works with agents
+          </Link>
         </div>
-      </section>
-
-      <section className="space-y-8" aria-labelledby="about-journey-title">
-        <SectionHeading
-          titleId="about-journey-title"
-          eyebrow="Experience"
-          title="A journey shaped by increasingly complex product work."
-          description="The through-line is consistent: understand the workflow, make the interface clearer, and leave the frontend easier to evolve."
-        />
-        <div className="grid gap-5 lg:grid-cols-3">
-          {aboutHighlights.map(highlight => (
-            <Surface key={highlight.title} className="h-full">
-              <Tag>{highlight.label}</Tag>
-              <h3 className="mt-6 text-xl font-semibold text-content">
-                {highlight.title}
-              </h3>
-              <p className="mt-3 leading-7 text-content-muted">
-                {highlight.description}
-              </p>
-            </Surface>
+        <p className="mt-6 max-w-[42ch]">
+          Outside his work at GP Solutions, Dmitry builds tools for himself,
+          from a{' '}
+          <Link className="underline" to="/work/podcast-feed">
+            podcast feed
+          </Link>{' '}
+          for lectures to{' '}
+          <Link className="underline" to="/work/ai-config">
+            shared instructions for coding agents
+          </Link>
+          .
+        </p>
+      </div>
+      <section aria-labelledby="jobs">
+        <h2 id="jobs" className="eyebrow">
+          Employment
+        </h2>
+        <ol className="mt-4 space-y-6">
+          {(['travel', 'cities', 'telecom'] as const).map(id => (
+            <li key={id} className="relative">
+              {id === 'travel' && (
+                <DotFigure
+                  name="travel"
+                  className="float-right ml-3 hidden w-[clamp(6rem,9vw,10rem)] sm:block"
+                />
+              )}
+              <h3 className="text-xl md:text-2xl">{careerLabel(id)}</h3>
+              <p className="mt-2 max-w-prose">{experience[id].text}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
-
-      <section className="space-y-8" aria-labelledby="about-strengths-title">
-        <SectionHeading
-          titleId="about-strengths-title"
-          eyebrow="Working style"
-          title="Thoughtful about the interface, practical about delivery."
-        />
-        <div className="grid gap-5 md:grid-cols-3">
-          {aboutStrengths.map(strength => (
-            <Surface key={strength.title} variant="subtle" className="h-full">
-              <h3 className="text-lg font-semibold text-content">
-                {strength.title}
-              </h3>
-              <p className="mt-3 leading-7 text-content-muted">
-                {strength.description}
-              </p>
-            </Surface>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <Surface variant="elevated" padding="large">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-            <SectionHeading
-              eyebrow="Work together"
-              title="Need a frontend partner for a complex product?"
-              description="Share the context and I’ll tell you where I can contribute across interface craft, product judgement, and implementation."
-            />
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:flex-col">
-              <ActionLink to="/contact" size="large">
-                Contact me
-              </ActionLink>
-              <ActionLink
-                href={sourceUrls.cv}
-                download
-                variant="secondary"
-                size="large"
-              >
-                Download CV
-              </ActionLink>
-              <ActionLink to="/projects" variant="tertiary" size="large">
-                View projects
-                <FaArrowRight className="h-3.5 w-3.5" />
-              </ActionLink>
+      <section aria-labelledby="tools">
+        <h2 id="tools" className="eyebrow">
+          Technologies
+        </h2>
+        <dl className="mt-4 space-y-3">
+          {tools.map(([use, names]) => (
+            <div key={use}>
+              <dt className="text-sm text-content-muted">{use}</dt>
+              <dd>{names}</dd>
             </div>
-          </div>
-        </Surface>
+          ))}
+        </dl>
       </section>
+      <Contact />
     </div>
   );
 }

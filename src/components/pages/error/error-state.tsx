@@ -29,8 +29,12 @@ export function ErrorState({
                 <ActionLink to="/" size="large">
                   Return home
                 </ActionLink>
-                <ActionLink to="/contact" variant="secondary" size="large">
-                  Contact me
+                <ActionLink
+                  to="/about#contact"
+                  variant="secondary"
+                  size="large"
+                >
+                  Contact Dmitry
                 </ActionLink>
               </>
             }

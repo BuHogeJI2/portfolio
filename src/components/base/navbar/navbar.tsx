@@ -22,7 +22,7 @@ export function Navbar(): ReactElement {
             aria-label="Main"
             className="flex flex-wrap gap-x-[clamp(0.875rem,4vw,2.25rem)] max-[352px]:gap-x-1"
           >
-            <NavLink to="/projects" className={linkStyles}>
+            <NavLink to="/work" className={linkStyles}>
               Work
             </NavLink>
             <NavLink to="/about" className={linkStyles}>

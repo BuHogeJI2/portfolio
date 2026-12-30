@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react';
+import { cases } from '@/content/work';
 import { illustration } from '@/agent/blocks/prepared';
 import type { Availability } from '@/agent/question';
 import { careerAt, type Visit } from '@/agent/workspace';
@@ -34,7 +35,8 @@ export function Workspace({
 }: Props) {
   const panel = useRef<HTMLElement>(null);
   const glyph = useRef<HTMLDivElement>(null);
-  useWorkspace(panel, entryKey, close);
+  const composing = visit.page === 'ask' && !visit.wording && visit.project;
+  useWorkspace(panel, entryKey, close, Boolean(composing));
   const figure = illustration(visit);
   const topic =
     visit.page === 'ask' || visit.page === 'home' ? undefined : visit.page;
@@ -43,6 +45,7 @@ export function Workspace({
       <section
         ref={panel}
         className={styles.workspace}
+        data-compose={Boolean(composing)}
         aria-labelledby="question"
       >
         <div className={styles.bar}>
@@ -73,7 +76,11 @@ export function Workspace({
             Portfolio
           </a>
           <p className="text-sm text-content-muted">
-            {topic ? 'Prepared answer' : 'No match'}
+            {composing
+              ? 'Project question'
+              : topic
+                ? 'Prepared answer'
+                : 'No match'}
           </p>
         </div>
         <div className={styles.answer} data-figure={Boolean(figure)}>
@@ -83,10 +90,14 @@ export function Workspace({
                 <BrandMark />
               </div>
               <h1 id="question" tabIndex={-1}>
-                {visit.wording}
+                {composing
+                  ? 'Ask about ' + cases[composing].name
+                  : visit.wording}
               </h1>
             </div>
-            <PreparedAnswer visit={visit} update={update} submit={submit} />
+            {!composing && (
+              <PreparedAnswer visit={visit} update={update} submit={submit} />
+            )}
           </div>
           {figure && (
             <Illustration
@@ -99,7 +110,7 @@ export function Workspace({
         </div>
         <div className={styles.others}>
           <QuestionField
-            followUp
+            followUp={!composing}
             preview={preview}
             availability={availability}
             text={visit.draft}

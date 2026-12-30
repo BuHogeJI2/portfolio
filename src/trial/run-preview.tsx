@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { presentRun, reduceRun, startRun, type Run } from '@/agent/run';
 import { resolveBlock } from '@/agent/blocks';
 import { Container } from '@/components/base/container/container';
-import { email } from '@/content/profile';
+
 import { catalog } from '@/content/public';
 import { projects } from '@/content/records';
 
@@ -247,8 +247,8 @@ export function RunPreview() {
         </div>
         <div className="flex flex-wrap gap-6 underline">
           <Link to="/">Prepared questions</Link>
-          <Link to="/projects">Work</Link>
-          <a href={'mailto:' + email}>Email</a>
+          <Link to="/work">Work</Link>
+          <Link to="/about#contact">Contact</Link>
         </div>
       </section>
     </Container>

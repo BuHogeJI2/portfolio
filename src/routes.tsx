@@ -1,30 +1,18 @@
-import { lazy, Suspense } from 'react';
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { Navigate, useLocation, type RouteObject } from 'react-router-dom';
 import App from '@/app';
 import { HomePage } from '@/pages/index';
+import { AboutPage } from '@/pages/about';
+import { WorkPage } from '@/pages/work';
+import { ErrorPage } from '@/pages/404';
 import { topics, address } from '@/agent/workspace';
+import { caseIds, casePath } from '@/content/work';
 import { RouteErrorPage } from '@/pages/route-error';
-import { Loader } from './components/base/loader/loader';
+import { redirects, destination } from '@/content/redirects';
 
-const About = lazy(() =>
-  import('@/pages/about').then(mod => ({ default: mod.AboutPage })),
-);
-
-const Skills = lazy(() =>
-  import('@/pages/skills').then(mod => ({ default: mod.SkillsPage })),
-);
-
-const Projects = lazy(() =>
-  import('@/pages/projects').then(mod => ({ default: mod.ProjectsPage })),
-);
-
-const Contact = lazy(() =>
-  import('@/pages/contact').then(mod => ({ default: mod.ContactPage })),
-);
-
-const NotFound = lazy(() =>
-  import('@/pages/404').then(mod => ({ default: mod.ErrorPage })),
-);
+function LegacyRoute({ target }: { target: string }) {
+  const { search, hash } = useLocation();
+  return <Navigate to={destination(target, search, hash)} replace />;
+}
 
 const pages: RouteObject[] = [
   { index: true, element: <HomePage />, handle: 'signal' },
@@ -34,50 +22,14 @@ const pages: RouteObject[] = [
     handle: 'signal',
   })),
   { path: '/ask', element: <HomePage />, handle: 'signal' },
-  {
-    path: '/explore/problems',
-    element: <Navigate to="/explore/built" replace />,
-  },
-  {
-    path: 'about',
-    element: (
-      <Suspense fallback={<Loader />}>
-        <About />
-      </Suspense>
-    ),
-  },
-  {
-    path: 'skills',
-    element: (
-      <Suspense fallback={<Loader />}>
-        <Skills />
-      </Suspense>
-    ),
-  },
-  {
-    path: 'projects',
-    element: (
-      <Suspense fallback={<Loader />}>
-        <Projects />
-      </Suspense>
-    ),
-  },
-  {
-    path: 'contact',
-    element: (
-      <Suspense fallback={<Loader />}>
-        <Contact />
-      </Suspense>
-    ),
-  },
-  {
-    path: '*',
-    element: (
-      <Suspense fallback={<Loader />}>
-        <NotFound />
-      </Suspense>
-    ),
-  },
+  { path: '/about', element: <AboutPage /> },
+  { path: '/work', element: <WorkPage /> },
+  ...caseIds.map(id => ({ path: casePath(id), element: <WorkPage id={id} /> })),
+  ...Object.entries(redirects).map(([path, target]) => ({
+    path,
+    element: <LegacyRoute target={target} />,
+  })),
+  { path: '*', element: <ErrorPage /> },
 ];
 
 export const rootRoute = {

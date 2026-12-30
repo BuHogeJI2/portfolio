@@ -1,16 +1,12 @@
+import { cases, type CaseId } from '../content/work';
 import { suggestions, type Topic } from '../content/prepared';
-import {
-  projects,
-  type ExampleId,
-  type ProjectId,
-  type RecordId,
-} from '../content/records';
+import { projects, type ExampleId, type RecordId } from '../content/records';
 
 export const questionLimit = 200;
 
 export interface Question {
   text: string;
-  project?: ProjectId;
+  project?: CaseId;
 }
 
 export type Availability = 'available' | 'unavailable' | 'limited';
@@ -42,6 +38,10 @@ for (const topic of Object.keys(suggestions) as Topic[]) {
   }
 }
 
+matches.set('travel search and booking', {
+  topic: 'experience',
+  selected: 'travel',
+});
 matches.set('podcast feed', { topic: 'built', selected: 'podcast' });
 matches.set('ai-config', { topic: 'built', selected: 'config' });
 const podcastFailure: Selection = {
@@ -53,7 +53,7 @@ matches.set('how does the podcast feed handle failures', podcastFailure);
 
 function preparedSelection(
   text: string,
-  project?: ProjectId,
+  project?: CaseId,
 ): Selection | undefined {
   const key = normalize(text);
   if (project === 'podcast' && key === 'how does it handle failures') {
@@ -67,7 +67,7 @@ export function resolveQuestion(input: Submission, signal: AbortSignal) {
   if (signal.aborted || !text.trim() || text.length > questionLimit) {
     return { kind: 'ignored' } as const;
   }
-  if (project !== undefined && !Object.hasOwn(projects, project)) {
+  if (project !== undefined && !Object.hasOwn(cases, project)) {
     return { kind: 'ignored' } as const;
   }
   if (

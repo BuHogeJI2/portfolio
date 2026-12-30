@@ -46,6 +46,7 @@ export function useWorkspace(
   ref: RefObject<HTMLElement | null>,
   key: string,
   close: () => void,
+  composing: boolean,
 ) {
   useLayoutEffect(() => {
     const panel = ref.current!;
@@ -71,7 +72,9 @@ export function useWorkspace(
     }
     sync();
     keyboard();
-    panel.querySelector('h1')?.focus({ preventScroll: true });
+    panel
+      .querySelector<HTMLElement>(composing ? 'textarea' : 'h1')
+      ?.focus({ preventScroll: true });
     const save = () => {
       if (mobile.matches) positions.set(key, panel.scrollTop);
     };
@@ -87,5 +90,5 @@ export function useWorkspace(
       viewport?.removeEventListener('resize', keyboard);
       mobileDialog(panel, false);
     };
-  }, [ref, key, close]);
+  }, [ref, key, close, composing]);
 }

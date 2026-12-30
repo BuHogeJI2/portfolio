@@ -1,9 +1,6 @@
+import type { CaseId } from '../content/work';
 import { suggestions, type Topic } from '../content/prepared';
-import {
-  experience,
-  type ProjectId,
-  type WorkflowId,
-} from '../content/records';
+import { experience, type WorkflowId } from '../content/records';
 import { resolveQuestion, type Availability } from './question';
 
 export const topics = Object.keys(suggestions) as Topic[];
@@ -13,7 +10,7 @@ export interface Visit {
   page: Topic | 'home' | 'ask';
   wording: string;
   draft: string;
-  project?: ProjectId;
+  project?: CaseId;
   step: WorkflowId;
   year: number;
   city: number;
@@ -42,6 +39,10 @@ export function visitFor(path: string, saved?: Visit): Visit {
     expanded: false,
     depth: 0,
   };
+}
+
+export function caseQuestion(id: CaseId): Visit {
+  return { ...visitFor('/'), page: 'ask', project: id, depth: 1 };
 }
 
 export function ask(visit: Visit, text: string, availability: Availability) {

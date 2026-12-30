@@ -1,8 +1,9 @@
+import { cases } from '@/content/work';
 import { Link } from 'react-router-dom';
 import { careerLabel, stepNumber } from '@/agent/blocks/prepared';
 import { careerAt, lastYear, type Visit } from '@/agent/workspace';
 import { suggestions } from '@/content/prepared';
-import { email } from '@/content/profile';
+
 import {
   examples,
   experience,
@@ -58,7 +59,8 @@ function Example({
 }
 
 function Project({ visit, update, submit }: Props) {
-  const selected = visit.project ?? suggestions.built.initial;
+  const selected =
+    visit.project === 'config' ? 'config' : suggestions.built.initial;
   const project = projects[selected];
   return (
     <>
@@ -250,7 +252,7 @@ export function PreparedAnswer(props: Props) {
       return (
         <section className={styles.step}>
           {props.visit.project && (
-            <p className={styles.meta}>{projects[props.visit.project].label}</p>
+            <p className={styles.meta}>{cases[props.visit.project].name}</p>
           )}
           <h2 className={styles.compact}>
             No prepared answer for this question
@@ -259,8 +261,8 @@ export function PreparedAnswer(props: Props) {
             Try a suggested question below or contact Dmitry directly.
           </p>
           <div className={styles.links}>
-            <Link to="/projects">Work</Link>
-            <a href={'mailto:' + email}>Email Dmitry</a>
+            <Link to="/work">Work</Link>
+            <Link to="/about#contact">Contact Dmitry</Link>
           </div>
         </section>
       );

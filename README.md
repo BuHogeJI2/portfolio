@@ -6,11 +6,11 @@ Personal portfolio site for Dmitry Demidovich.
 
 ## What This App Includes
 
-- home, about, skills, projects, and contact pages
+- Home with three interactive answers, Work with case studies and About
 - downloadable CV
 - light SIGNAL layout with locally hosted fonts
-- project screenshots, profile photos, and social links
-- contact form integration through EmailJS
+- project evidence and social links
+- direct email and a copy action on About and each case study
 
 ## Start
 
@@ -56,18 +56,7 @@ yarn preview
 
 For the separate static rendering trial, run `yarn preview:trial`. See [Project Structure](docs/project-structure.md#prerendering-trial) for the sample URLs.
 
-## Contact Form Setup
-
-Copy `.env.example` to `.env` and provide the EmailJS values:
-
-```bash
-VITE_EMAILJS_SERVICE_ID=
-VITE_EMAILJS_TEMPLATE_ID=
-VITE_EMAILJS_PUBLIC_KEY=
-VITE_EMAILJS_TO_EMAIL=
-```
-
-Without these values, the contact page still loads but message submission fails.
+No credentials are required. The portfolio resolves prepared questions locally. The static preview also includes simulated answer states at `/preview/answers`.
 
 ## Working On The App
 

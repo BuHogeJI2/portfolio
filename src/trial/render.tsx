@@ -6,6 +6,7 @@ import {
 } from 'react-router-dom';
 import { trialRoutes } from './routes';
 
+export { redirects, destination } from '@/content/redirects';
 export { paths } from './routes';
 
 const handler = createStaticHandler(trialRoutes);

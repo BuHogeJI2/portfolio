@@ -18,7 +18,7 @@ export function RouteErrorPage(): ReactElement {
         description={
           isNotFound
             ? 'The address may be outdated or mistyped. Use one of the links below to continue.'
-            : 'The requested page could not be loaded. You can return home or contact me if the problem continues.'
+            : 'The requested page could not be loaded. You can return home or contact Dmitry if the problem continues.'
         }
       />
     </main>

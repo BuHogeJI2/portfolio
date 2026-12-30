@@ -29,14 +29,14 @@ For cross-review, compare the three JSON Lines files in `src/agent/__fixtures__/
 
 ## Manual Checks That Matter Here
 
-- route navigation works for home, about, skills, projects, contact, and 404
-- the brand returns home, Work opens Projects, About links to Skills and the contact form stays reachable
+- route navigation works for Home, prepared topics, Work, cases, About and 404
+- the brand returns home, Work lists three cases and About links to the CV and agent workflow
 - the light layout loads without a theme flash, including with a previous theme preference in storage
 - the skip link, navigation and footer have clear keyboard focus, accessible names and logical order
 - the footer has no divider and keeps CV, GitHub, LinkedIn, Upwork and Email in order when wrapping
-- project case studies render screenshots, contribution details, and outbound links
-- skills capability content is available without hover or click interaction
-- contact form shows the right success or error state for the current EmailJS configuration
+- the three cases show outcomes, decisions and relevant proof without private screenshots
+- opening a case question focuses an empty field and preserves the project context. Close before and after submission and verify the original scroll and focus. Repeat from the workflow link on About.
+- check clipboard success and denial on About and a case. The address must remain selectable if copying fails.
 - 404 and route-level error states provide working Home and Contact recovery actions
 - `/experience` resolves through the 404 route rather than a placeholder page
 - check 320 × 568, 390 × 844, 430 × 932, 768 × 1024, 1024 × 768 and 1440 × 900. Check landscape, device insets, reduced motion, 200% zoom and enlarged text for clipped controls or horizontal scrolling
@@ -45,11 +45,11 @@ For cross-review, compare the three JSON Lines files in `src/agent/__fixtures__/
 
 Run `yarn preview:trial` after changes to shared routes, styles or the shell.
 
-- Open `/`, `/work/hotelplan` and all three `/explore` topics directly with JavaScript disabled. Check readable content, working links, a single heading at level one, title, description and canonical URL.
+- Open `/`, `/work`, each case, `/about#contact` and all three `/explore` topics directly with JavaScript disabled. Check readable content, working links, a single heading at level one, title, description and canonical URL.
 - On `/explore/built`, check the Podcast feed answer, Listen and Source links.
-- Enable JavaScript, reload each path and check for hydration warnings. Follow the link from the case to the answer, then use Back and Forward. Verify the page title follows navigation.
+- Enable JavaScript, reload each path and check for hydration warnings. Open a question from a case, then use Back and Forward. Verify the page title follows navigation.
 - Check the network response for `/ask` (302 to Home), `/explore/problems` (308 to `/explore/built`), `/work/missing` and `/experience` (404 with recovery links).
-- Use the regular app to test a configured contact form. The trial skips local environment files. Direct email should work without JavaScript.
+- Check HTTP 308 redirects for `/projects`, `/skills` and `/contact`. Confirm that `/contact` reaches the email address at `/about#contact` with JavaScript disabled. Check that the address and CV link are present in the generated HTML.
 
 ### SIGNAL Home preview
 
@@ -76,5 +76,3 @@ The testing boundary is deliberately narrow for this small personal portfolio an
 - Do not create tests for static content, presentational components, route wiring, or styling solely to increase coverage.
 - Continue using lint, typecheck, production build, and focused manual browser checks for UI changes.
 - Revisit this decision only if the user explicitly changes direction or the application grows materially beyond a static portfolio.
-
-The EmailJS success path still requires valid test credentials. Without them, verify the missing-configuration error path and the form's pending/error accessibility behavior.

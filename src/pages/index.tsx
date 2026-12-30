@@ -12,8 +12,7 @@ import type { Availability } from '@/agent/question';
 import { SignalHome } from '@/components/pages/home/signal-home';
 import { Workspace } from '@/components/agent/workspace';
 import { email } from '@/content/profile';
-
-const visits = new Map<string, Visit>();
+import { visits, remember } from '@/components/agent/visits';
 
 export function HomePage() {
   const location = useLocation();
@@ -67,9 +66,9 @@ function Screen({ initial, entryKey }: { initial: Visit; entryKey: string }) {
       setLimited(true);
       return;
     }
-    const key = crypto.getRandomValues(new Uint32Array(4)).join('-');
+    const key = remember(next);
     visits.set(entryKey, { ...visit, opener: opener ?? 'query' });
-    visits.set(key, next);
+
     const search =
       preview && preview !== 'available' ? '?service=' + preview : '';
     void navigate(address(next.page) + search, { state: key });
@@ -78,7 +77,7 @@ function Screen({ initial, entryKey }: { initial: Visit; entryKey: string }) {
   const notice = limited && (
     <p role="status">
       Try a prepared question, browse{' '}
-      <Link className="underline" to="/projects">
+      <Link className="underline" to="/work">
         Work
       </Link>{' '}
       or{' '}

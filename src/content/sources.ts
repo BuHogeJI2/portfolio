@@ -11,6 +11,7 @@ export const sourceLabels = {
   'podcast.fix': 'View the cookie validation fix',
   'podcast.tests': 'Read the cookie tests',
   'config.repo': 'ai-config source',
+  'config.install': 'See how the installer works',
   workflow: 'Dmitry’s workflow',
 };
 
@@ -26,6 +27,8 @@ export const sourceUrls = {
   'podcast.fix': `${feed}/commit/${cookieFix}`,
   'podcast.tests': `${feed}/blob/${cookieFix}/tests/test_cookies.py`,
   'config.repo': 'https://github.com/BuHogeJI2/ai-config',
+  'config.install':
+    'https://github.com/BuHogeJI2/ai-config/blob/f04e2aa92ed7678200eeaf93420c224f200f6009/README.md?plain=1#L67-L80',
 } satisfies Partial<Record<SourceId, PublicUrl>>;
 
 export interface SourceCatalog {

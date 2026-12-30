@@ -40,8 +40,8 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
 
 - Package manager: `yarn@4.12.0`
 - Main scripts: `yarn dev`, `yarn build`, `yarn preview`, `yarn lint`, `yarn typecheck`, `yarn test`
-- Contact form configuration lives in `.env.example`
-- There is currently no database or API layer beyond EmailJS
+- Contact uses the address in `src/content/profile.ts` and requires no credentials
+- Prepared answers run locally without a backend
 - Testing intentionally excludes component, visual, and browser-automation suites; add focused unit tests only when non-trivial business logic warrants them
 
 ## Documentation Rules
@@ -53,6 +53,6 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
 
 ## Current Product State
 
-- Active routes: home, three prepared answers under `/explore`, transient `/ask`, about, skills, projects, contact, and 404
+- Active routes: home, three prepared answers under `/explore`, transient `/ask`, Work, three case studies, About with contact, and 404
 - Route-level failures use a dedicated recovery page consistent with the shared design system
-- The portfolio depends on static assets in `public/` for project screenshots, photos, fonts, icons, and CV download
+- The portfolio depends on static assets in `public/` for fonts, favicon, social preview and CV download

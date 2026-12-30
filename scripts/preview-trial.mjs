@@ -23,7 +23,9 @@ await build({
   },
 });
 
-const { render, paths } = await import('../.tmp/trial/server/render.js');
+const { render, paths, redirects, destination } = await import(
+  '../.tmp/trial/server/render.js'
+);
 const manifest = JSON.parse(
   await readFile(`${outDir}/.vite/manifest.json`, 'utf8'),
 );
@@ -49,8 +51,10 @@ function servePage(request, response, next) {
     return;
   }
 
-  if (path === '/explore/problems') {
-    response.writeHead(308, { Location: `/explore/built${search}` }).end();
+  if (Object.hasOwn(redirects, path)) {
+    response
+      .writeHead(308, { Location: destination(redirects[path], search) })
+      .end();
     return;
   }
 

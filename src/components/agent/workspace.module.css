@@ -279,6 +279,10 @@
     overflow: visible;
     padding: 0;
   }
+  .workspace[data-compose='true'] {
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+  }
   .bar {
     position: static;
     border-bottom-color: rgb(var(--line));

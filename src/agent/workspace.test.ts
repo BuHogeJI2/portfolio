@@ -5,6 +5,7 @@ import {
   address,
   ask,
   careerAt,
+  caseQuestion,
   lastYear,
   visitFor,
   type Visit,
@@ -122,5 +123,39 @@ describe('career timeline', () => {
     expect(
       [2016, 2017, 2018, 2019, 2020, 2021].map(year => careerAt(year).growth),
     ).toEqual([0, 0.25, 0.5, 0.75, 1, 1]);
+  });
+});
+
+describe('case questions', () => {
+  it.each(['podcast', 'config', 'travel'] as const)(
+    'opens %s without a submission and keeps the case as the return destination',
+    id => {
+      const visit = caseQuestion(id);
+      expect(visit).toMatchObject({
+        page: 'ask',
+        project: id,
+        draft: '',
+        wording: '',
+        depth: 1,
+      });
+      expect(ask(visit, '', 'available')).toBeUndefined();
+      const follow = ask(visit, followUp, 'unavailable')!;
+      expect(follow.depth).toBe(2);
+      expect(follow.project).toBe(id);
+      expect(follow.expanded).toBe(id === 'podcast');
+      expect(follow.page).toBe(id === 'podcast' ? 'built' : 'ask');
+      expect(visitFor('/ask')).toEqual(home);
+    },
+  );
+
+  it('switches from a project to the travel timeline on an explicit question', () => {
+    const next = ask(
+      caseQuestion('config'),
+      'Travel search and booking',
+      'unavailable',
+    )!;
+    expect(next.page).toBe('experience');
+    expect(illustration(next)).toBe('travel');
+    expect(next.project).toBeUndefined();
   });
 });
