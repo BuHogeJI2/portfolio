@@ -14,6 +14,8 @@ import {
   homeProofItems,
   homeServiceCards,
 } from './home-page.const';
+import { role } from '@/content/profile';
+import { sourceUrls } from '@/content/sources';
 
 export function HomePageView(): ReactElement {
   return (
@@ -28,7 +30,7 @@ export function HomePageView(): ReactElement {
                 <span className="block">with agents.</span>
               </>
             }
-            description="Software engineer building web platforms, developer tools and agentic systems."
+            description={role}
             actions={
               <>
                 <ActionLink to="/projects" size="large">
@@ -192,7 +194,7 @@ export function HomePageView(): ReactElement {
                 Contact me
               </ActionLink>
               <ActionLink
-                href="/files/cv_demidovich_2026.pdf"
+                href={sourceUrls.cv}
                 variant="secondary"
                 size="large"
                 download

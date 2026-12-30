@@ -30,13 +30,15 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
 - Route entry files: `src/pages/`
 - Shared UI primitives: `src/components/base/`
 - Page-specific sections and content data: `src/components/pages/`
+- Reviewed content and sources: `src/content/`
+- Question handling and event checks: `src/agent/`
 - SIGNAL styles: `src/styles/tailwind.css` and `tailwind.config.js`
 - Static assets: `public/`
 
 ## Repository Constraints
 
 - Package manager: `yarn@4.12.0`
-- Main scripts: `yarn dev`, `yarn build`, `yarn preview`, `yarn lint`, `yarn typecheck`
+- Main scripts: `yarn dev`, `yarn build`, `yarn preview`, `yarn lint`, `yarn typecheck`, `yarn test`
 - Contact form configuration lives in `.env.example`
 - There is currently no database or API layer beyond EmailJS
 - Testing intentionally excludes component, visual, and browser-automation suites; add focused unit tests only when non-trivial business logic warrants them

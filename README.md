@@ -44,6 +44,7 @@ yarn build
 ```bash
 yarn lint
 yarn typecheck
+yarn test
 yarn build
 ```
 

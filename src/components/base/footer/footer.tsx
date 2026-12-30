@@ -1,12 +1,10 @@
 import { ReactElement } from 'react';
 import { Container } from '@/components/base/container/container';
-import {
-  email,
-  socialLinksData,
-} from '@/components/pages/home/social-links/social-links.const';
+import { email, socialLinksData } from '@/content/profile';
+import { sourceUrls } from '@/content/sources';
 
 const links = [
-  { label: 'CV', href: '/files/cv_demidovich_2026.pdf' },
+  { label: 'CV', href: sourceUrls.cv },
   ...socialLinksData,
   { label: 'Email', href: `mailto:${email}` },
 ];

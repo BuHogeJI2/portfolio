@@ -6,10 +6,7 @@ import { SectionHeading } from '@/components/base/section-heading/section-headin
 import { Surface } from '@/components/base/surface/surface';
 import { Tag } from '@/components/base/tag/tag';
 import { ContactForm } from '@/components/pages/contact/contact-form';
-import {
-  email,
-  socialLinksData,
-} from '@/components/pages/home/social-links/social-links.const';
+import { email, socialLinksData } from '@/content/profile';
 
 const projectFit = [
   'A product interface that needs clearer hierarchy or stronger polish',

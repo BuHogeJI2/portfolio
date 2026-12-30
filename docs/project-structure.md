@@ -21,7 +21,7 @@ Work leads to `/projects` during migration. About links to Skills. Home and Abou
 
 ## Prerendering Trial
 
-Run `yarn preview:trial` to build and serve a local, non-indexable preview. Start with `/`, `/work/hotelplan` and `/explore/built`. The two sample pages use the existing featured project and link to each other. They exist only in the trial. The regular `yarn build` and `yarn preview` still use the client-rendered app.
+Run `yarn preview:trial` to build and serve a local, non-indexable preview. Start with `/`, `/work/hotelplan` and `/explore/built`. The sample case uses the existing featured project. The prepared answer uses the reviewed Podcast feed record. Both pages link to each other. They exist only in the trial. The regular `yarn build` and `yarn preview` still use the client-rendered app.
 
 The current app uses `createBrowserRouter` and plain Vite. The route-module build plugin would require adopting Framework Mode. Keep Data Mode and use the router's static APIs with a small Vite script.
 
@@ -54,6 +54,21 @@ Page-focused sections and content constants:
 
 This is the right place for route-specific sections, interaction logic, and content arrays that are not broadly reusable.
 
+### `src/content`
+
+- `records.ts` holds the reviewed project, example, workflow and experience entries. Object keys are stable public IDs. Each entry requires a source and separate text and code credits.
+- `sources.ts` keeps public labels separate from approved destinations. A label can remain public after a URL is removed. `profile.ts` supplies the shared role and contact details.
+- `public.ts` projects an explicit list of fields into a frozen, versioned export for future tools. Keep notes, URLs and drafts out. Change the content version when evidence changes or is withdrawn. A URL correction for the same evidence only changes the link map.
+- `prepared.ts` defines question text, exact aliases, control types and initial selections. The experience answer currently opens on the latest CV-backed job.
+
+### `src/agent`
+
+`question.ts` resolves submitted questions locally, including contextual follow-ups. An unmatched question can return a live request intent or retain the draft during limits and outages. The intent carries an abort signal. No provider is connected.
+
+`events.ts` validates H1 payloads with Zod. `run.ts` consumes one ordered run, separates local Stop from observed cancellation and resolves sources on display. Back uses the stored result with current records. Event protocol and content versions are checked independently.
+
+`field.ts` separates editing activity from observed execution. `blocks.ts` resolves only recognized public references. Test examples in `__fixtures__/` have a distinct origin and stay outside the normal app.
+
 ### `src/lib`
 
 Small generic helpers such as `cn`.
@@ -72,9 +87,9 @@ Static assets served directly by Vite:
 
 ## Content Placement
 
-- Project case-study data: `src/components/pages/projects/project.const.ts`
+- Legacy project case-study data: `src/components/pages/projects/project.const.ts`
 - Capability and technology data: `src/components/pages/skills/skills.const.ts`
-- Social/contact blocks: `src/components/pages/home/social-links/social-links.const.ts`
+- Shared role and social/contact details: `src/content/profile.ts`
 - About experience highlights and strengths: `src/components/pages/about/about-me.const.ts`
 
 ## Runtime Notes

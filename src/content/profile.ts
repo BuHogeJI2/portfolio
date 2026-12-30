@@ -1,3 +1,5 @@
+export const role =
+  'Software engineer building web platforms, developer tools and agentic systems.';
 export const email = 'dzmitrydziamidovich@gmail.com';
 
 export const socialLinksData = [

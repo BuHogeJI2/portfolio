@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Implementation plan · 29 December 2026**
+**Implementation plan · Updated 30 December 2026**
 
 Home and the prepared workspace are approved. The post-prototype review settled the design direction
 for the remaining pages and live answers. The React app now uses the SIGNAL shell with the existing portfolio pages.
@@ -21,15 +21,17 @@ work, experience, CV and contacts. Both paths should remain useful when the live
   address replace the contact form once the new contact section works. Global Inspect is deferred.
 - On submit, questions outside the prepared set go to a live agent backed by Dmitry’s harness,
   the software that runs the model and its tools. Each live answer has optional run details.
-- **Develop the harness in parallel with the portfolio.** Use prepared answers for app reviews.
+- **Develop one agent specifically for SIGNAL** in the separate `personal-harness` project.
+  The harness agent implements one small step at a time, explains it and reviews it with Dmitry.
+  Portfolio reviews can use prepared answers while the harness develops in parallel.
   This plan targets one public launch with the live service. An earlier public preview would need a
   separate decision.
 
 **Delivery sequence**
 
 0. **Approved prototype** — complete. Keep it as the reference for interaction and visual quality.
-1. **Foundation and routing** — complete. The [local trial](../project-structure.md#prerendering-trial) verifies static pages and direct links.
-2. **Content and answer contract** — agree on public facts and the data exchanged with the harness.
+1. **Foundation and routing** — complete in `9fc5888`. The [local trial](../project-structure.md#prerendering-trial) verifies static pages and direct links.
+2. **Content and answer contract** — reviewed records and offline event handling are in place on the SIGNAL side. Joint verification remains open.
 3. **Home and motion** — bring the approved screen, wave editor and input into React.
 4. **Prepared workspace** — deliver the three interactive answers and navigation without a model.
 5. **Standalone pages** — complete Work, project pages, About, contact access and recovery pages.
@@ -37,7 +39,12 @@ work, experience, CV and contacts. Both paths should remain useful when the live
 7. **Runtime Inspector** — show what happened in a real run.
 8. **Release verification** — verify the complete experience on devices and the hosting preview.
 
-**Before launch** — Dmitry still needs to confirm public facts and assets, provider and spending
+**Current stage** — SIGNAL has the [reviewed content and local consumer](#phase-2--content-and-answer-contract).
+Dmitry approved the H1 examples, source checks and division of work on 30 December.
+The [joint H1 check](#parallel-harness-work) needs both implementations. Dmitry will decide the
+harness toolchain and integration approach separately with the harness agent.
+
+**Before launch** — Dmitry still needs to confirm additional claims and assets, provider and spending
 limits, and the canonical domain. [Design decisions](#design-decisions) guide implementation.
 Use the [prototype baseline](#approved-experience) and the [execution details](#execution-details)
 to check each phase.
@@ -231,14 +238,14 @@ can offer all three. No fixed sequence, autoplay or restart controls.
    selectable, with the current step, number, a concrete action and a matching picture. Link to shared
    rules and an actual plan. The optional Review example links the cookie validation fix and tests.
    Show where Dmitry checks findings and makes the final decision.
-3. **What is his experience?** Start at **Now** with the travel platform migration and **CV (PDF)**.
+3. **What is his experience?** Start at **Now** with travel search and booking at GP Solutions and **CV (PDF)**.
    A manual year control visits telecom (2014–2018), procedural cities (2017–2021) and travel search
    and booking at GP Solutions (since 2021). Preserve overlapping dates. Scrubbing through the city
    period grows the illustration. **Grow another city** generates another composition.
 
 The earlier “How does he solve complex problems?” section felt artificial. Keep it retired, including
 “The hard parts” as a separate destination. Explain hard decisions where a visitor can check the evidence,
-such as the download check, cookie validation or a verified migration decision.
+such as the download check, cookie validation or a migration decision once verified and approved.
 
 ### Answer behavior across the two modes
 
@@ -289,9 +296,14 @@ belong in its own project. Keep the current site framework and testing scope.
   Show the harness prominently once its public behavior and claims can be demonstrated.
 - Record authorship when creating content so future attribution is accurate. Direct evidence keeps the
   header simple. The Runtime Inspector explains only what happened during a specific request.
-- Separate the app from the harness through a small, shared event contract. This allows parallel
-  development and a real integration check before launch. The portfolio owns layout and motion.
-  The harness owns model execution and tool use.
+- On 30 December Dmitry chose a specialized single agent. This replaces the earlier goal of building
+  a general-purpose runtime. SIGNAL is the only current use case. Keep the loop, prompts and tools
+  modular and revisit extracting a reusable core if a second application needs it.
+- Dmitry chose mentor-led development (option A). The harness agent explains the problem and trade-offs,
+  demonstrates one working change and reviews it with Dmitry before moving on.
+- Keep React Router in Data Mode. The [phase 1 trial](../project-structure.md#prerendering-trial)
+  verified direct HTML, hydration, redirects and 404 responses locally. Use its Vite and React 19
+  approach as the basis for phase 8 and verify actual hosting behavior on preview.
 
 ### Session and privacy
 
@@ -325,42 +337,92 @@ the question when an answer opens. Keep focus inside the mobile dialog and make 
 
 ### Parallel harness work
 
-The harness can start immediately in its own project. Use a local demo and sample public facts while
-the portfolio defines the contract. **Phases 3–5 do not wait for a running model. Phase 6 needs both
-a working workspace and a compatible harness.**
+**Accepted** — one specialized agent and mentor-led development. Phases 3–5 can use local answers
+without a running model. Phase 6 needs a working workspace and a compatible harness.
 
-| Checkpoint | Harness deliverable | Portfolio deliverable | How to check the handoff |
+**Approved for SIGNAL** — decisions 03–05 cover H1, source checks, responsibilities and cross-review.
+Decisions 01–02 on the harness architecture and tooling remain with Dmitry and the harness agent.
+In `personal-harness`, see `docs/decisions/README.md`, `docs/briefs/signal.md` and the JSON Lines
+examples in `docs/plans/harness.md`. The [local copies](../../src/agent/__fixtures__/) are test inputs.
+H2 and H3 describe later integration work.
+
+| Checkpoint | Harness deliverable | SIGNAL deliverable | Joint check |
 | --- | --- | --- | --- |
-| H1 · During phases 1–2 | A command-line run with a replaceable model adapter, one read-only tool and streamed events. Use a local substitute until provider access is agreed. | Versioned public records, stable IDs, sample questions and safe Inspector events for success, failure and cancellation. | Replay the same examples through the app reducer. Agree on the version, payloads, ordering and cancellation behavior before building both sides further. |
-| H2 · Alongside phases 3–5 | Bounded execution, validated tools, cancellation, safe telemetry, usage accounting and an agreed version for integration. | A working prepared workspace, text fallbacks and a server-side adapter boundary. | Run a project question and a follow-up against the agreed public data. Check missing evidence, unsupported blocks, partial streams and stale events. |
-| H3 · Phases 6–8 | A pinned compatible runtime, measured answer quality and tested cost controls. | Live UI, Inspector and a working prepared fallback. | Verify an actual run end to end on preview, disable the service, then restore it. Resolve incompatibilities before release. |
+| H1 · Phases 1–2 | A scripted model, one in-memory lookup and three offline runs. | A consumer that validates the same fictional examples. Develop the public export separately. | Check success, failure and cancellation on both sides. |
+| H2 · Phases 3–5 | Validated tools, per-run limits, streaming, cancellation and safe usage data. | Prepared workspace, public records, text fallback and a server adapter boundary. | Run a question and follow-up with the same content version. Test partial streams and stale results. |
+| H3 · Phases 6–8 | A pinned revision with tested cost limits and measured answer quality. | Live UI, Inspector and prepared fallback. | Verify real runs and outages on preview after provider and spending approval. |
 
-**Contract for phase 2**
+**Responsibilities and review**
 
-- Publish one reviewed content export with a version and stable IDs shared by pages and tools. Keep
-  the event protocol version separate. Resolve source IDs to approved public links only. Check both
-  versions at integration and fall back to prepared answers on incompatibility.
-- One question entry point accepts a question, explicit public context IDs and a cancellation signal.
-  A prepared question or an agreed alias resolves locally. Other questions use the live adapter when
-  available. Do not copy broad keyword guesses from the prototype into production answer selection.
-- Agree on a versioned envelope with run ID, sequence, origin, event type and typed payload. Cover start,
-  text, an allowed visual block, safe status or tool information, source references and exactly one
-  terminal outcome of completed, failed or cancelled. Define the safe fields for D7 in H1. A lost
-  connection can leave the client without a terminal event. Record that interruption locally.
-- The reducer ignores duplicate, superseded and post-completion events. Detect missing sequence entries
-  and treat a broken stream as incomplete. A replacement question or closing the workspace cancels the
-  active run. Back restores available results without spending money again.
-- Render a small set of known blocks by ID, such as project selection, workflow, timeline and source
-  links. Validate public references and provide a text fallback. Reject arbitrary model HTML, code,
-  URLs and component names. Map interface actions and run events to visual states separately.
-- Start with read-only public tools for projects, project details, experience, workflow, site behavior
-  and contact links. Keep general harness code independent of this portfolio.
+- SIGNAL maintains reviewed records, stable IDs, public labels and approved URLs. It supplies
+  a versioned, read-only view of the records. The website resolves links and controls what visitors
+  see. Its server validates requests and enforces visitor limits and the shared budget.
+- The harness implements prompts, the model loop and read-only portfolio lookups. It validates tool
+  inputs, controls cancellation and per-run limits, and reports safe events and measured usage.
+  Start with project lookup. Later tools can cover experience, workflow, site behavior and contact.
+- Each author edits their own project. Freeze the revisions under review. The harness author supplies
+  traces and checks the producer. The portfolio author independently describes expected UI behavior
+  and checks the consumer. Cross-review both changes, fix findings in the owning project and repeat
+  affected checks. The portfolio author runs combined checks. Record material choices in the harness
+  decision log for Dmitry.
+
+#### H1 offline demo
+
+Use a thin CLI for arguments, Ctrl-C and JSON Lines. The proposed `run(input, dependencies, signal)`
+returns an asynchronous stream of events. A scripted model requests `lookupProject(id)` and derives its answer
+from the returned value. Changing only the fictional database from SQLite to PostgreSQL must change
+the answer. Keep this demo offline and out of visitor-facing activity.
+
+Each event requires `v` (1), `runId`, `seq`, `type` and `payload`. Start `seq` at 1 and increment by
+one per run. Match each tool outcome by a unique per-run `callId`. Emit `run.started`, then
+`tool.started` with `toolId` and `callId`. Close after exactly one terminal run event.
+
+| Run | Last two events | Expected result |
+| --- | --- | --- |
+| Success | `tool.succeeded` → `run.completed` | Show the final `output` once. Tool `sourceIds` list consulted records. Completion `sourceIds` list cited records and may be empty. |
+| Missing ID | `tool.failed` → `run.failed` | Use `NOT_FOUND` to explain the missing project and offer available work. No automatic retry. |
+| Stop during lookup | `tool.cancelled` → `run.cancelled` | Pause at a controlled checkpoint after event 2. Stop and release the late result. Expect no fifth event or second model turn. |
+
+Use stable public codes and reviewed tool labels. Include terminal `elapsedMs` only when measured.
+Exclude raw tool arguments, results, errors and URLs. A local Stop can mark the answer **Stopped**
+immediately. Only an observed `run.cancelled` confirms cancellation in the Inspector.
+
+#### Contract for phase 2
+
+- Resolve prepared questions and explicit aliases locally with relevant public context IDs. Use one
+  question entry point that also accepts a cancellation signal. Route unmatched questions to the live
+  adapter when available. Avoid the prototype’s broad keyword guesses.
+- SIGNAL adds prepared/live origin and records the content version with the
+  result and events in tab memory. Check the event version and content compatibility independently
+  before integration and restoration. Browser history holds only the opaque key.
+- Ignore duplicates, stale runs and events after completion. Treat a gap or early end as an interruption.
+  Cancel when replacing a question or closing the workspace. Back restores a compatible result without
+  replay, tool calls or model calls. Replay recorded traces only in tests.
+- Keep text streaming and visual blocks outside H1. For H2 review, append each accepted `text.delta`
+  once and replace the draft with canonical final output. Keep partial text on Stop or interruption.
+  Render only known block IDs with validated references and a text fallback. Reject arbitrary markup,
+  code, URLs and component names. Map user actions separately from execution events.
+
+**Approved source checks for the consumer** — validate citations against both the supplied public
+records and the lookup result. Test each condition separately so a version mismatch cannot hide a
+failed source check. Use the same success trace and make no new calls on Back.
+
+| Change to the test data | Expected behavior |
+| --- | --- |
+| Same ID and evidence, updated approved URL | Only the rendered link destination changes. Resolve it from the supplied URL map. |
+| Record still public, URL removed | Use the public record’s label without a link wherever referenced. Never restore a cached URL. |
+| Tool consulted `demo.readme`, completion cites nothing | Keep the answer free of invented citations. Show the consulted record in the Inspector fixture only. |
+| Remove that consulted record, keeping the version fixed for this isolated check | Withhold the stored answer and Inspector even with empty completion `sourceIds`. Offer prepared topics. |
+| Incompatible content version with all IDs still present | Withhold the old result and offer prepared topics. Never attach new evidence to the old text. |
+| Unknown or unconsulted citation | Reject the invalid reference. Never invent a link or silently attribute a claim to another record. |
+
+Actual evidence changes and withdrawals require a content version change. H1 checks only the supplied
+records. A tab with an older export cannot detect a later withdrawal until it receives updated data.
 
 ### Requirements for every phase
 
-- Use Yarn 4.12.0. Run `yarn lint`, `yarn typecheck` and `yarn build` for app changes. There is no
-  test script today. Add `yarn test` with the first non-trivial pure logic in phase 2, then run it
-  as well. Limit tests to reducers, validators, parsers and mappings. Keep UI checks manual under
+- Use Yarn 4.12.0. Run `yarn lint`, `yarn typecheck`, `yarn test` and `yarn build` for app changes.
+  Limit tests to reducers, validators, parsers and mappings. Keep UI checks manual under
   [testing and quality](../testing-and-quality.md).
 - Check affected layouts at 320 × 568, 390 × 844, 430 × 932, 768 × 1024, 1024 × 768 and 1440 × 900.
   Check landscape, 200% zoom, text enlargement, wrapping and safe areas. No horizontal page scroll.
@@ -385,6 +447,8 @@ and interactions. Device testing, production routing, factual review and live se
 
 #### Phase 1 — Foundation and routing
 
+**Complete** in `9fc5888`. The two additional sample routes are confined to `yarn preview:trial`.
+
 - Bring the approved tokens into `src/styles/tailwind.css` and `tailwind.config.js`. Self-host the three
   fonts with their licences. Replace Manrope, the background treatment, dark boot script, theme provider,
   toggle and theme-dependent avatar styling. Update the shell, shared primitives, header and footer.
@@ -400,19 +464,29 @@ and interactions. Device testing, production routing, factual review and live se
 
 #### Phase 2 — Content and answer contract
 
-- Add typed public records under `src/content/`. Reuse them across pages, prepared answers and tools.
-  Each meaningful section, case or answer block carries `source`, `textAuthor`, `codeAuthor` and optional
-  `note` and `links`. Authors are `dmitry`, `agent`, `both` or `not-recorded`. Keep private review notes
-  out of public data. Dmitry approves the facts and credit before publication.
-- Implement event types, the pure reducer, prepared resolver and field state mapping in `src/agent/`.
-  Add focused unit tests with a compatible Vitest version and a real test script. Use H1 to check the
-  boundary. Keep prepared answers independent of the harness package.
-- Prepare development fixtures for D5–D7 with H1. Include text-only output, a tool with a source,
-  missing metrics, Stop, interrupted streams, service limits and an unavailable provider. Rehearse
-  the states in an internal preview during phases 3–5 before connecting a paid model.
-- **Done when** the export excludes private notes, missing provenance fails type checking and
-  sample runs cover aliases, project context, cancellation, duplicates, gaps, stale events and
-  invalid blocks. Confirm the shared contract and content version with H1.
+**SIGNAL consumer passed cross-review.** The harness agent verified the three examples and rechecked
+the fixes for early Stop, invalid late events and blank source labels. The joint H1 checkpoint still
+requires the offline producer and a combined run of the same examples.
+
+- Dmitry approved two personal projects, five workflow steps, the CV history and public prototype
+  links on 30 December. The [records](../../src/content/records.ts) include the retry check and
+  cookie validation example. The CV supports IP TelCom (2014–2018), 3ddcity.com (2017–2021)
+  and GP Solutions (since April 2021). Keep the overlap visible. The old pages’ 2020 career summary
+  does not establish a start date for GP Solutions.
+- Omit episode totals, claims of author consent, migration details, client screenshots and private
+  projects from the new export. Existing pages retain their previous material until phase 5.
+  Use the CV-backed travel responsibilities for **Now**. Additional evidence needs a separate review.
+- Keep stable IDs, `source`, `textAuthor`, `codeAuthor` and optional `links` and `note` in the content
+  model. Author values are `dmitry`, `agent`, `both` or `not-recorded`. New copy is `agent`. Code
+  attribution stays `not-recorded` pending confirmation. The [read-only export](../../src/content/public.ts)
+  includes source IDs and omits notes and URLs.
+- Check aliases, project switches, cancellation, field activity and safe block resolution in `src/agent/`.
+  The local resolver produces an intent for unmatched questions without contacting a provider.
+  Test the [H1 demo](#h1-offline-demo) and [consumer cases](#contract-for-phase-2) with Vitest.
+  Rehearse outage, limits, missing metrics and unsupported blocks internally during phases 3–5.
+- **Done when** private notes are excluded, missing attribution fails type checking and the shared
+  examples pass both sides. Cover stale, duplicate, skipped and late events, early stream closure,
+  incompatible versions and source withdrawal. Check the real producer separately from fixture replay.
 - Suggested commit — `feat: define portfolio content and agent events`
 
 #### Phase 3 — Home and motion
@@ -459,7 +533,7 @@ and interactions. Device testing, production routing, factual review and live se
   itself and the harness at their true stage. The abandoned radio direction can illustrate a decision.
   Include `prompt-helper` and `learn` as supporting work where evidence exists.
 - Consolidate the six similar travel entries into one production case. Use approved facts on search,
-  filters, maps, booking and migration. Omit private code, sensitive details, unapproved screenshots
+  filters, maps and booking. Include migration details only after approval. Omit private code, sensitive details, unapproved screenshots
   and performance claims without a source, measurement method, attribution and permission.
 - Implement D3 and D4 with small dot illustrations. Confirm current responsibilities, overlapping
   dates, public profiles, technology groups and `public/files/cv_demidovich_2026.pdf`. Check the
@@ -474,12 +548,17 @@ and interactions. Device testing, production routing, factual review and live se
 
 #### Phase 6 — Live answers
 
-- Apply D5–D6. Connect the pinned harness through a server function on Vercel and one client adapter.
+- Apply D5–D6. Confirm the integration choice and hosting limits. Connect the agreed harness revision
+  through the SIGNAL server endpoint and one client adapter. Verify the public export is compatible.
   Keep provider credentials server-side. Validate requests, tool inputs, content IDs, source links
   and visual blocks. Send only the minimum context approved for the active question.
 - Implement streaming, cancellation, retry and D5–D6 fallback behavior. Stop work on the server
   where supported. Enforce per-visitor and concurrent limits, the 200-character cap, timeout, steps,
   tool calls and token limits. Validate provider retention and logging before using visitor data.
+- On EOF or abort cleanup, dispatch `disconnect` to the originating run even if the client read a
+  terminal event. After local Stop the reducer ignores late success and failure. Test both outcomes
+  with a replacement run active. The old run should close as **Stopped** without confirming cancellation
+  or changing the new run. Only an observed `run.cancelled` confirms cancellation.
 - Reserve the maximum possible request cost atomically against the monthly cap before starting
   a paid run. Refuse requests that exceed the remaining allowance. Reconcile actual usage once
   known, including stopped and interrupted runs. Keep reservations for uncertain charges until
@@ -531,8 +610,8 @@ and interactions. Device testing, production routing, factual review and live se
 | Phase | Needs | Enables | Can run alongside | Reason |
 | --- | --- | --- | --- | --- |
 | 0 | Complete | 1, 2 | H1 | Sets the verified interaction reference. |
-| 1 | 0 | 3, 5, 8 | 2, H1 | Provides shared styles, shell and the rendering trial. |
-| 2 | 0 and H1 contract review | 3, 4, 5, H2 | 1, H1 | Provides shared facts, IDs, local answers and compatible event examples. |
+| 1 | Complete | 3, 5, 8 | 2, H1 | Provides shared styles, shell and the rendering trial. |
+| 2 | 0 and approved H1 examples | 3, 4, 5, H2 | H1 | Local answers use reviewed records. Check the producer and consumer together before closing H1. |
 | 3 | 1, 2 | 4 | 5, H2 | Provides the field, composer and transition lifecycle. |
 | 4 | 2, 3 | 5 final checks, 6 | 5, H2 | Supplies the workspace for case and About returns, plus the prepared fallback. |
 | 5 | 1, 2 and 4 for final checks | 8 | 3, 4, H2, 6, 7 | Pages can start with shared content and styles. Verify contextual questions and returns after 4. |
@@ -542,12 +621,16 @@ and interactions. Device testing, production routing, factual review and live se
 
 ### Open questions for Dmitry and engineering
 
-These checkpoints cover engineering trials and owner decisions. They do not block starting phase 1.
+Dmitry will discuss decisions 01–02 in `personal-harness`. Portfolio tests use the agreed traces
+independently of that choice. Decisions 03–05 are recorded [above](#parallel-harness-work).
 
 | Question | Why it matters | Needed by | How to resolve it if still open |
 | --- | --- | --- | --- |
-| Which prerendering method works with this router? | Direct links, HTML and hydration depend on it. | Resolved in 1 | Keep Data Mode. Use the [Vite trial](../project-structure.md#prerendering-trial) with React Router static APIs and React 19 prerendering as the basis for phase 8. |
-| Which claims and assets can be public? Can `hey-gpt` be shown? | Work, answers and tools must agree. The voice assistant is private. | 2 for shared facts, 5 for full cases | Dmitry verifies the sources, role, episode count, permissions and images. Omit unconfirmed details and private projects. |
+| How should SIGNAL run the harness? (01–02) | The choice determines runtime compatibility and deployment work. | Before H1 implementation | Proposed TypeScript/Node.js library with a thin CLI, Yarn 4, Vitest, Zod and a hand-written loop. Prefer direct import in a Vercel server function if hosting limits fit. A standalone service adds another deployment but allows independent scaling. |
+| How are versions and fixtures distributed? (06–07) | Both projects must test compatible revisions and agree on protocol extensions. | Before H2 integration | Choose a reproducible way to pin revisions and fixtures. Agree on deltas, blocks and recoverable errors before extending H1. Keep examples local until then. |
+| How quickly must open tabs detect withdrawals? | Old exports may retain a withdrawn record or URL. | Before live integration in 6 | Decide if refreshing on reload is sufficient or if restoring an answer requires a freshness check. Fall back to prepared topics when required compatibility cannot be established. |
+| Where are shared budget reservations kept? (09) | Concurrent requests and interrupted billing can exceed the cap. | Before concurrent paid traffic | Agree on an atomic store and reconciliation owner. Keep public live access off until verified. |
+| Which additional case details and images may be used? | Work, answers and tools must agree. The voice assistant is private. | 5 | Keep excluded claims and images out unless Dmitry approves the evidence and permissions. Keep `hey-gpt` private. |
 | What retention, logging and disclosure apply to the live provider? | Visitors need to understand which data leaves the device. | Before visitor data in 6 | Check provider settings and actual logs against the session rules. Keep live requests disabled until verified. |
-| Which provider, model and budget? | Affects accuracy, wait time and cost. | Before any paid run, then 6 | Use local fixtures until Dmitry approves experiment costs. Confirm the phase 6 evaluation criteria, compare candidates, then approve the production provider and monthly cap. |
+| Which provider, model and budget? (08) | Affects accuracy, wait time and cost. | Before any paid run, then 6 | Use local fixtures until Dmitry approves experiment costs. Confirm the phase 6 evaluation criteria, compare candidates, then approve the production provider and monthly cap. |
 | Which domain is canonical? | Redirects, metadata and shared links must agree. | 8 | Prefer `portfolio.buhogeji.me` for continuity. Confirm domain ownership and whether `buhogeji.me` is reserved for the portfolio. Leave unrelated root content alone. Get Dmitry’s choice before publication. |

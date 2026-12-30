@@ -2,10 +2,10 @@
 
 ## Current State
 
-- Available scripts: `yarn dev`, `yarn build`, `yarn preview`, `yarn preview:trial`, `yarn lint`, `yarn typecheck`
+- Available scripts: `yarn dev`, `yarn build`, `yarn preview`, `yarn preview:trial`, `yarn lint`, `yarn typecheck`, `yarn test`
 - ESLint provides the repository lint gate
 - TypeScript runs in no-emit mode as the typecheck gate
-- There is no automated test suite because the current app contains presentation and integration code without non-trivial business logic
+- Vitest runs focused Node unit tests under `src/` with `vitest.config.ts`
 - There is no CI pipeline documented in the repository
 
 ## Minimum Verification For Changes
@@ -15,10 +15,17 @@ Run:
 ```bash
 yarn lint
 yarn typecheck
+yarn test
 yarn build
 ```
 
 Then check the affected user flows in the browser.
+
+## Offline answer checks
+
+`yarn test` covers content projection, local question matching, field activity, allowed blocks and the H1 consumer. `yarn typecheck` also checks required credits. No model or credentials are needed.
+
+For cross-review, compare the three JSON Lines files in `src/agent/__fixtures__/` with the H1 examples in the harness project. The producer must still demonstrate that changing the fixture changes the answer and that cancellation prevents a second model turn. The consumer checks ordering, interruption, Stop, citations and restoration. Verify withdrawal separately from a version change, including records that were consulted but never cited.
 
 ## Manual Checks That Matter Here
 
@@ -39,6 +46,7 @@ Then check the affected user flows in the browser.
 Run `yarn preview:trial` after changes to shared routes, styles or the shell.
 
 - Open `/`, `/work/hotelplan` and `/explore/built` directly with JavaScript disabled. Check readable content, working links, a single heading at level one, title, description and canonical URL.
+- On `/explore/built`, check the Podcast feed answer, source link and link back to the Hotelplan case.
 - Enable JavaScript, reload each path and check for hydration warnings. Follow the links between the case and answer, then use Back and Forward. Verify the page title follows navigation.
 - Check the network response for `/explore/problems` (308 to `/explore/built`), `/work/missing` and `/experience` (404 with recovery links).
 - Use the regular app to test a configured contact form. The trial skips local environment files. Direct email should work without JavaScript.

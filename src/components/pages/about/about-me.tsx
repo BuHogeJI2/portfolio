@@ -11,6 +11,7 @@ import {
   aboutStrengths,
   yearOfBeginning,
 } from './about-me.const';
+import { sourceUrls } from '@/content/sources';
 
 export function AboutMe(): ReactElement {
   return (
@@ -25,7 +26,7 @@ export function AboutMe(): ReactElement {
               Contact me
             </ActionLink>
             <ActionLink
-              href="/files/cv_demidovich_2026.pdf"
+              href={sourceUrls.cv}
               download
               variant="secondary"
               size="large"
@@ -160,7 +161,7 @@ export function AboutMe(): ReactElement {
                 Contact me
               </ActionLink>
               <ActionLink
-                href="/files/cv_demidovich_2026.pdf"
+                href={sourceUrls.cv}
                 download
                 variant="secondary"
                 size="large"

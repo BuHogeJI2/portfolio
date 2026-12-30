@@ -8,6 +8,7 @@ import { SectionHeading } from '@/components/base/section-heading/section-headin
 import { Surface } from '@/components/base/surface/surface';
 import { Tag } from '@/components/base/tag/tag';
 import { featuredProject, projects, TProject } from './project.const';
+import { sourceUrls } from '@/content/sources';
 
 const secondaryProjects = projects.filter(project => !project.featured);
 
@@ -45,11 +46,7 @@ export function Projects(): ReactElement {
               Discuss a project
               <FaArrowRight className="h-3.5 w-3.5" />
             </ActionLink>
-            <ActionLink
-              href="/files/cv_demidovich_2026.pdf"
-              variant="secondary"
-              download
-            >
+            <ActionLink href={sourceUrls.cv} variant="secondary" download>
               Download CV
             </ActionLink>
           </>

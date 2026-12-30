@@ -4,21 +4,20 @@ import { Container } from '@/components/base/container/container';
 import { PageIntro } from '@/components/base/page-intro/page-intro';
 import { featuredProject as project } from '@/components/pages/projects/project.const';
 import { rootRoute } from '@/routes';
+import { suggestions } from '@/content/prepared';
+import { projects } from '@/content/records';
+import { sourceUrls, sourceLabels } from '@/content/sources';
+import { role } from '@/content/profile';
 
 const casePath = `/work/${project.id}`;
 const answerPath = '/explore/built';
-const question = 'What has Dmitry built?';
+const { question, initial } = suggestions.built;
+const selected = projects[initial];
 
 const metadata = new Map([
-  [
-    '/',
-    [
-      'Dmitry Demidovich | Software Engineer',
-      'Software engineer building web platforms, developer tools and agentic systems.',
-    ],
-  ],
+  ['/', ['Dmitry Demidovich | Software Engineer', role]],
   [casePath, [`${project.title} | Dmitry Demidovich`, project.summary]],
-  [answerPath, [question, project.contribution]],
+  [answerPath, [question, selected.text]],
   [
     '/about',
     [
@@ -89,9 +88,16 @@ function PreparedAnswer() {
       <PageIntro
         eyebrow="Prepared answer"
         title={question}
-        description={`Dmitry worked on ${project.title}. ${project.contribution}`}
+        description={selected.text}
         actions={
-          <ActionLink to={casePath}>Read the {project.title} case</ActionLink>
+          <>
+            <ActionLink href={sourceUrls[selected.source]}>
+              {sourceLabels[selected.source]}
+            </ActionLink>
+            <ActionLink to={casePath} variant="secondary">
+              Read the {project.title} case
+            </ActionLink>
+          </>
         }
       />
     </Container>

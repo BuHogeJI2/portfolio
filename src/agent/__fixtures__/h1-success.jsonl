@@ -1,0 +1,4 @@
+{"v":1,"runId":"r1","seq":1,"type":"run.started","payload":{}}
+{"v":1,"runId":"r1","seq":2,"type":"tool.started","payload":{"callId":"c1","toolId":"lookupProject"}}
+{"v":1,"runId":"r1","seq":3,"type":"tool.succeeded","payload":{"callId":"c1","sourceIds":["demo.readme"]}}
+{"v":1,"runId":"r1","seq":4,"type":"run.completed","payload":{"output":"Demo uses SQLite.","sourceIds":["demo.readme"]}}
