@@ -17,7 +17,7 @@ export function ErrorState({
 }: IErrorStateProps): ReactElement {
   return (
     <Container>
-      <div className="flex min-h-[52vh] items-center justify-center py-12 md:py-20">
+      <div className="flex min-h-[52vh] items-center justify-center">
         <Surface variant="elevated" className="w-full max-w-3xl">
           <PageIntro
             eyebrow={eyebrow}

@@ -8,7 +8,7 @@ import { capabilityGroups } from './skills.const';
 
 export function Skills(): ReactElement {
   return (
-    <div className="space-y-12 py-12 md:space-y-16 md:py-20">
+    <div className="space-y-12 md:space-y-16">
       <PageIntro
         eyebrow="Capabilities"
         title="Capabilities for building and improving product interfaces."
@@ -33,7 +33,7 @@ export function Skills(): ReactElement {
             variant={group.secondary ? 'subtle' : 'default'}
             className="flex h-full flex-col"
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-semibold tracking-tight text-content md:text-3xl">
                   {group.title}
@@ -67,7 +67,7 @@ export function Skills(): ReactElement {
                   icon={
                     <span
                       aria-hidden="true"
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white p-1.5 shadow-sm ring-1 ring-slate-900/10"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center p-1"
                     >
                       <img
                         src={technology.icon}

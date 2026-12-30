@@ -22,10 +22,11 @@
 
 ## Styling
 
-- Prefer semantic Tailwind tokens for canvas, surfaces, content, accent, lines, focus, radii, and shadows before adding raw values
-- Preserve both light and dark theme behavior
-- Reuse layout and presentation primitives such as `Container`, `PageIntro`, `SectionHeading`, `Surface`, `ActionLink`, `Tag`, and `Reveal` before adding new abstractions
-- Keep prominent entrance motion limited to `Reveal`'s `hero` and `featured` variants, and preserve reduced-motion behavior
+- Use the light SIGNAL tokens in `src/styles/tailwind.css` and `tailwind.config.js`. Paper maps to `canvas`, Ink to `content`, Muted to `content-muted` and Signal to `accent`. Reserve lime for fills and feedback with dark text. Use `control` for boundaries and `line` for quiet rules.
+- Use Inter Tight for headings, Inter for body and controls, and IBM Plex Mono for technical labels. Let enlarged text wrap.
+- Align header, main content and footer with `Container`. Use small radii, thin rules and open space. Keep the footer free of a divider.
+- Reuse `PageIntro`, `SectionHeading`, `Surface`, `ActionLink` and `Tag`. Preserve a visible keyboard outline and aim for 44px touch targets.
+- Keep content visible in static HTML. Respect reduced motion and reserve space for images before they load.
 - Use `clsx` or `cn` when conditional class composition improves clarity
 
 ## UX Expectations

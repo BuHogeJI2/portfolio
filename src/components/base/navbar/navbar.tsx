@@ -1,166 +1,34 @@
-import { ReactElement, useCallback, useEffect, useRef, useState } from 'react';
+import { ReactElement } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Container } from '@/components/base/container/container';
-import { useOutsideClick } from '@/hooks/use-outside-click';
-import { cn } from '@/lib/utils';
-import { NavbarActionButton } from './navbar-action-button';
-import { NavItem, ENavbarActionButtonType } from './navbar.types';
-import {
-  headerStyles,
-  navContainerStyles,
-  navStyles,
-  desktopNavStyles,
-  desktopNavContentStyles,
-  navListStyles,
-  navListItemStyles,
-  navLinkStyles,
-  navLinkActiveStyles,
-  navLinkInactiveStyles,
-  mobileMenuButtonStyles,
-  mobileMenuIconStyles,
-  mobileMenuStyles,
-  mobileMenuListStyles,
-  mobileMenuItemStyles,
-  mobileNavLinkStyles,
-  mobileNavLinkActiveStyles,
-  mobileNavLinkInactiveStyles,
-  mobileNavActionButtonContainerStyles,
-} from './navbar.styles';
-import { FaBars, FaTimes } from 'react-icons/fa';
+import { BrandMark } from './brand-mark';
 
-export const navLinks: NavItem[] = [
-  { label: 'Home', to: '/' },
-  { label: 'About', to: '/about' },
-  { label: 'Skills', to: '/skills' },
-  { label: 'Projects', to: '/projects' },
-  { label: 'Contact', to: '/contact' },
-];
-
-function Brand() {
-  return (
-    <NavLink
-      to="/"
-      className="flex min-w-0 flex-col rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-    >
-      <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">
-        Frontend Engineer
-      </span>
-      <span className="truncate text-sm font-semibold tracking-[0.01em] text-content md:text-base">
-        Dmitry Demidovich
-      </span>
-    </NavLink>
-  );
-}
+const linkStyles =
+  'inline-flex min-h-11 min-w-11 items-center justify-center hover:underline aria-[current=page]:underline';
 
 export function Navbar(): ReactElement {
-  const [isOpen, setIsOpen] = useState(false);
-  const navRef = useRef<HTMLDivElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const closeMenu = useCallback(() => setIsOpen(false), []);
-
-  useOutsideClick(navRef, closeMenu);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        closeMenu();
-        menuButtonRef.current?.focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [closeMenu, isOpen]);
-
   return (
-    <header className={headerStyles}>
-      <Container className={navContainerStyles}>
-        <div ref={navRef} className={navStyles}>
-          <nav aria-label="Primary navigation">
-            <div className={desktopNavStyles}>
-              <div className={desktopNavContentStyles}>
-                <Brand />
-                <ul className={navListStyles}>
-                  {navLinks.map(({ label, to }) => (
-                    <li key={label} className={navListItemStyles}>
-                      <NavLink
-                        to={to}
-                        className={({ isActive }) =>
-                          cn(
-                            navLinkStyles,
-                            isActive
-                              ? navLinkActiveStyles
-                              : navLinkInactiveStyles,
-                          )
-                        }
-                      >
-                        {label}
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
-                <div className="flex items-center justify-end">
-                  <NavbarActionButton
-                    type={ENavbarActionButtonType.THEME_TOGGLE}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className={mobileNavActionButtonContainerStyles}>
-              <Brand />
-              <div className="flex items-center gap-2">
-                <NavbarActionButton
-                  type={ENavbarActionButtonType.THEME_TOGGLE}
-                />
-                <button
-                  ref={menuButtonRef}
-                  type="button"
-                  onClick={() => setIsOpen(!isOpen)}
-                  className={mobileMenuButtonStyles}
-                  aria-expanded={isOpen}
-                  aria-controls="mobile-navigation"
-                  aria-label={`${isOpen ? 'Close' : 'Open'} navigation menu`}
-                >
-                  <span>Menu</span>
-                  {isOpen ? (
-                    <FaTimes className={mobileMenuIconStyles} />
-                  ) : (
-                    <FaBars className={mobileMenuIconStyles} />
-                  )}
-                </button>
-              </div>
-            </div>
+    <header className="pt-[env(safe-area-inset-top)]">
+      <Container>
+        <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-1 border-b border-content lg:min-h-20">
+          <NavLink
+            to="/"
+            className="inline-flex min-h-11 items-center gap-3 font-display text-[1.0625rem] font-semibold leading-none tracking-[-0.015em] max-[352px]:gap-2 max-[352px]:text-[0.9375rem]"
+          >
+            <BrandMark />
+            Dmitry Demidovich
+          </NavLink>
+          <nav
+            aria-label="Main"
+            className="flex flex-wrap gap-x-[clamp(0.875rem,4vw,2.25rem)] max-[352px]:gap-x-1"
+          >
+            <NavLink to="/projects" className={linkStyles}>
+              Work
+            </NavLink>
+            <NavLink to="/about" className={linkStyles}>
+              About
+            </NavLink>
           </nav>
-
-          {isOpen && (
-            <div id="mobile-navigation" className={mobileMenuStyles}>
-              <ul className={mobileMenuListStyles}>
-                {navLinks.map(({ label, to }) => (
-                  <li key={label} className={mobileMenuItemStyles}>
-                    <NavLink
-                      to={to}
-                      onClick={closeMenu}
-                      className={({ isActive }) =>
-                        cn(
-                          mobileNavLinkStyles,
-                          isActive
-                            ? mobileNavLinkActiveStyles
-                            : mobileNavLinkInactiveStyles,
-                        )
-                      }
-                    >
-                      {label}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
       </Container>
     </header>

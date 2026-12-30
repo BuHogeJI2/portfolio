@@ -1,36 +1,14 @@
-import clsx from 'clsx';
-import { useTheme } from '@/contexts/theme-context';
-import { ETheme } from '@/components/base/navbar/navbar.types';
 import { Image } from '@/components/base/image/image';
 
-interface AvatarProps {
-  className?: string;
-  fallbackClassName?: string;
-}
-
-export function Avatar({ className, fallbackClassName }: AvatarProps) {
-  const { theme } = useTheme();
-
-  const imageSrc =
-    theme === ETheme.LIGHT
-      ? '/images/photos/duck_tag.webp'
-      : '/images/photos/coffee.webp';
-
+export function Avatar() {
   return (
     <Image
-      imageSrc={imageSrc}
+      imageSrc="/images/photos/duck_tag.webp"
       alt="Portrait of Dmitry Demidovich"
       width={1254}
       height={1254}
-      className={clsx(
-        'h-28 w-28 rounded-full border-2 border-white object-cover md:h-40 md:w-40',
-        className,
-      )}
-      fallbackClassName={clsx(
-        'h-28 w-28 rounded-full md:h-40 md:w-40',
-        fallbackClassName,
-      )}
-      lazyLoading={false}
+      className="aspect-square rounded-control"
+      fallbackClassName="aspect-square"
     />
   );
 }

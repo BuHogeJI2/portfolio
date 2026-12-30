@@ -10,9 +10,8 @@ interface ITagProps extends PropsWithChildren {
 }
 
 const toneStyles: Record<TTagTone, string> = {
-  neutral:
-    'border-line/70 bg-surface-subtle/80 text-content-muted dark:border-line/10',
-  accent: 'border-accent/20 bg-accent/10 text-accent',
+  neutral: 'border-line text-content-muted',
+  accent: 'border-accent bg-accent text-content',
 };
 
 export function Tag({
@@ -24,7 +23,7 @@ export function Tag({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2 rounded-control border px-3 py-1 text-sm font-medium',
+        'inline-flex max-w-full items-center gap-2 rounded-control border px-2 py-1 text-sm',
         toneStyles[tone],
         className,
       )}

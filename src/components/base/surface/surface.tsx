@@ -11,19 +11,16 @@ interface ISurfaceProps extends PropsWithChildren {
 }
 
 const variantStyles: Record<TSurfaceVariant, string> = {
-  default:
-    'border-line/70 bg-surface/75 shadow-surface backdrop-blur-xl dark:border-line/10',
-  subtle:
-    'border-line/60 bg-surface-subtle/80 dark:border-line/10 dark:bg-surface-subtle/70',
-  elevated:
-    'border-line/70 bg-surface-elevated/90 shadow-elevated backdrop-blur-xl dark:border-line/10',
+  default: 'border border-line',
+  subtle: 'border-t border-line',
+  elevated: 'border border-control',
 };
 
 const paddingStyles: Record<TSurfacePadding, string> = {
   none: '',
   small: 'p-4 md:p-5',
-  medium: 'p-6 md:p-8',
-  large: 'p-6 md:p-10',
+  medium: 'p-4 md:p-8',
+  large: 'p-4 md:p-10',
 };
 
 export function Surface({
@@ -35,7 +32,7 @@ export function Surface({
   return (
     <div
       className={cn(
-        'rounded-surface border',
+        'min-w-0',
         variantStyles[variant],
         paddingStyles[padding],
         className,

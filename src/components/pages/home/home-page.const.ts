@@ -1,10 +1,10 @@
-import { experience } from '@/components/pages/about/about-me.const';
+import { yearOfBeginning } from '@/components/pages/about/about-me.const';
 import { projects } from '@/components/pages/projects/project.const';
 
 export const homeProofItems = [
   {
-    value: `${experience}+`,
-    label: 'years shaping product interfaces',
+    value: `Since ${yearOfBeginning}`,
+    label: 'building product interfaces',
     detail: 'Hands-on delivery across production-grade React frontends.',
   },
   {

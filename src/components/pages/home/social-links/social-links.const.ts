@@ -1,23 +1,10 @@
-export interface ISocialLinkData {
-  href: string;
-  label: string;
-  iconType: 'github' | 'linkedin' | 'upwork';
-}
+export const email = 'dzmitrydziamidovich@gmail.com';
 
-export const socialLinksData: ISocialLinkData[] = [
-  {
-    href: 'https://github.com/BuHogeJI2',
-    label: 'GitHub',
-    iconType: 'github',
-  },
-  {
-    href: 'https://www.linkedin.com/in/d-demidovich/',
-    label: 'LinkedIn',
-    iconType: 'linkedin',
-  },
+export const socialLinksData = [
+  { href: 'https://github.com/BuHogeJI2', label: 'GitHub' },
+  { href: 'https://www.linkedin.com/in/d-demidovich/', label: 'LinkedIn' },
   {
     href: 'https://www.upwork.com/freelancers/~0172bfbb89bd2d6d6b',
     label: 'Upwork',
-    iconType: 'upwork',
   },
 ];

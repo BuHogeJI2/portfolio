@@ -5,7 +5,7 @@
 **Implementation plan · 29 December 2026**
 
 Home and the prepared workspace are approved. The post-prototype review settled the design direction
-for the remaining pages and live answers. The React app still serves the previous portfolio.
+for the remaining pages and live answers. The React app now uses the SIGNAL shell with the existing portfolio pages.
 
 Dmitry Demidovich wants to show how he builds software with agents. A visitor should be able to see a
 project, understand a decision Dmitry made, and check the evidence. A second path leads straight to his
@@ -28,7 +28,7 @@ work, experience, CV and contacts. Both paths should remain useful when the live
 **Delivery sequence**
 
 0. **Approved prototype** — complete. Keep it as the reference for interaction and visual quality.
-1. **Foundation and routing** — bring the design system into the current app and test direct links.
+1. **Foundation and routing** — complete. The [local trial](../project-structure.md#prerendering-trial) verifies static pages and direct links.
 2. **Content and answer contract** — agree on public facts and the data exchanged with the harness.
 3. **Home and motion** — bring the approved screen, wave editor and input into React.
 4. **Prepared workspace** — deliver the three interactive answers and navigation without a model.
@@ -264,7 +264,7 @@ must never appear to be a fresh run.
   stays on `radio-redesing`. Keep the [prototype](../../prototypes/home/) available for side-by-side
   comparison. From the repository root run `yarn vite prototypes/home --host 127.0.0.1 --port 5180`.
 - The prototype is standalone TypeScript and Canvas 2D. The portfolio is React 19 in StrictMode,
-  Vite 6, TypeScript, React Router 7, Tailwind 3 and Motion. EmailJS handles the form. There is no
+  Vite 6, TypeScript, React Router 7 and Tailwind 3. EmailJS handles the form. There is no
   existing live agent backend in this app.
 - Current entry points are `src/index.tsx`, `src/app.tsx` and `src/routes.tsx`. Current content sits
   under `src/components/pages/`. Use the existing page and shared component boundaries.
@@ -546,7 +546,7 @@ These checkpoints cover engineering trials and owner decisions. They do not bloc
 
 | Question | Why it matters | Needed by | How to resolve it if still open |
 | --- | --- | --- | --- |
-| Which prerendering method works with this router? | Direct links, HTML and hydration depend on it. | End of 1 | Compare the trial builds. Use the small script if router tooling requires a migration and the script passes the same checks. |
+| Which prerendering method works with this router? | Direct links, HTML and hydration depend on it. | Resolved in 1 | Keep Data Mode. Use the [Vite trial](../project-structure.md#prerendering-trial) with React Router static APIs and React 19 prerendering as the basis for phase 8. |
 | Which claims and assets can be public? Can `hey-gpt` be shown? | Work, answers and tools must agree. The voice assistant is private. | 2 for shared facts, 5 for full cases | Dmitry verifies the sources, role, episode count, permissions and images. Omit unconfirmed details and private projects. |
 | What retention, logging and disclosure apply to the live provider? | Visitors need to understand which data leaves the device. | Before visitor data in 6 | Check provider settings and actual logs against the session rules. Keep live requests disabled until verified. |
 | Which provider, model and budget? | Affects accuracy, wait time and cost. | Before any paid run, then 6 | Use local fixtures until Dmitry approves experiment costs. Confirm the phase 6 evaluation criteria, compare candidates, then approve the production provider and monthly cap. |

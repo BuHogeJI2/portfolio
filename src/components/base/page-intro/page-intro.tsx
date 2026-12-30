@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 export type TPageIntroAlignment = 'left' | 'center';
 
 interface IPageIntroProps {
-  title: string;
+  title: ReactNode;
   eyebrow?: string;
   description?: ReactNode;
   actions?: ReactNode;
@@ -30,14 +30,8 @@ export function PageIntro({
         className,
       )}
     >
-      {eyebrow && (
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-accent">
-          {eyebrow}
-        </p>
-      )}
-      <h1 className="text-4xl font-semibold tracking-[-0.04em] text-content sm:text-5xl md:text-6xl">
-        {title}
-      </h1>
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      <h1>{title}</h1>
       {description && (
         <div className="max-w-2xl text-base leading-7 text-content-muted md:text-lg">
           {description}

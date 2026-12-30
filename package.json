@@ -12,13 +12,12 @@
     "lint": "eslint .",
     "prepare": "lefthook install",
     "preview": "vite preview",
+    "preview:trial": "node scripts/preview-trial.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
-    "@fontsource-variable/manrope": "^5.3.0",
     "clsx": "^2.1.1",
-    "motion": "^12.23.12",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-icons": "^5.4.0",

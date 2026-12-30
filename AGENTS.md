@@ -30,7 +30,7 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
 - Route entry files: `src/pages/`
 - Shared UI primitives: `src/components/base/`
 - Page-specific sections and content data: `src/components/pages/`
-- Theme state: `src/contexts/theme-context.tsx`
+- SIGNAL styles: `src/styles/tailwind.css` and `tailwind.config.js`
 - Static assets: `public/`
 
 ## Repository Constraints
@@ -52,4 +52,4 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
 
 - Active routes: home, about, skills, projects, contact, and 404
 - Route-level failures use a dedicated recovery page consistent with the shared design system
-- The portfolio depends on static assets in `public/` for project screenshots, photos, icons, and CV download
+- The portfolio depends on static assets in `public/` for project screenshots, photos, fonts, icons, and CV download

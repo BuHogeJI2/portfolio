@@ -4,7 +4,6 @@ import { ActionLink } from '@/components/base/action-link/action-link';
 import { Container } from '@/components/base/container/container';
 import { Image } from '@/components/base/image/image';
 import { PageIntro } from '@/components/base/page-intro/page-intro';
-import { Reveal } from '@/components/base/reveal/reveal';
 import { SectionHeading } from '@/components/base/section-heading/section-heading';
 import { Surface } from '@/components/base/surface/surface';
 import { Tag } from '@/components/base/tag/tag';
@@ -20,15 +19,11 @@ function ProjectMetadata({ project }: IProjectMetadataProps): ReactElement {
   return (
     <dl className="grid gap-3 sm:grid-cols-2">
       <Surface variant="subtle" padding="small">
-        <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-content-subtle">
-          Role
-        </dt>
+        <dt className="eyebrow">Role</dt>
         <dd className="mt-2 text-sm leading-6 text-content">{project.role}</dd>
       </Surface>
       <Surface variant="subtle" padding="small">
-        <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-content-subtle">
-          Product challenge
-        </dt>
+        <dt className="eyebrow">Product challenge</dt>
         <dd className="mt-2 text-sm leading-6 text-content">
           {project.challenge}
         </dd>
@@ -68,67 +63,57 @@ export function Projects(): ReactElement {
           description={featuredProject.summary}
         />
 
-        <Reveal variant="featured">
-          <Surface
-            variant="elevated"
-            padding="none"
-            className="overflow-hidden"
-          >
-            <article className="grid lg:grid-cols-[1.05fr_0.95fr]">
-              <div className="bg-surface-subtle">
-                <Image
-                  imageSrc={featuredProject.image}
-                  alt={`${featuredProject.title} travel interface`}
-                  width={featuredProject.imageWidth}
-                  height={featuredProject.imageHeight}
-                  className="aspect-[16/11] object-cover lg:h-full"
-                  fallbackClassName="aspect-[16/11] lg:h-full"
-                  lazyLoading={false}
-                />
-              </div>
+        <Surface variant="elevated" padding="none" className="overflow-hidden">
+          <article className="grid lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="bg-line/30">
+              <Image
+                imageSrc={featuredProject.image}
+                alt={`${featuredProject.title} travel interface`}
+                width={featuredProject.imageWidth}
+                height={featuredProject.imageHeight}
+                className="aspect-[16/11] object-cover lg:h-full"
+                fallbackClassName="aspect-[16/11] lg:h-full"
+                lazyLoading={false}
+              />
+            </div>
 
-              <div className="flex flex-col justify-between gap-8 p-6 md:p-8 lg:p-10">
-                <div className="space-y-6">
-                  <ProjectMetadata project={featuredProject} />
+            <div className="flex flex-col justify-between gap-8 p-6 md:p-8 lg:p-10">
+              <div className="space-y-6">
+                <ProjectMetadata project={featuredProject} />
 
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
-                      Contribution
-                    </h3>
-                    <p className="leading-7 text-content-muted">
-                      {featuredProject.contribution}
-                    </p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
-                      Why it matters
-                    </h3>
-                    <p className="leading-7 text-content-muted">
-                      {featuredProject.value}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    {featuredProject.technologies.map(technology => (
-                      <Tag key={technology}>{technology}</Tag>
-                    ))}
-                  </div>
+                <div className="space-y-2">
+                  <h3 className="eyebrow">Contribution</h3>
+                  <p className="leading-7 text-content-muted">
+                    {featuredProject.contribution}
+                  </p>
                 </div>
 
-                <ActionLink
-                  href={featuredProject.href}
-                  external
-                  variant="primary"
-                  className="self-start"
-                >
-                  Visit live project
-                  <FaExternalLinkAlt className="h-3.5 w-3.5" />
-                </ActionLink>
+                <div className="space-y-2">
+                  <h3 className="eyebrow">Why it matters</h3>
+                  <p className="leading-7 text-content-muted">
+                    {featuredProject.value}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {featuredProject.technologies.map(technology => (
+                    <Tag key={technology}>{technology}</Tag>
+                  ))}
+                </div>
               </div>
-            </article>
-          </Surface>
-        </Reveal>
+
+              <ActionLink
+                href={featuredProject.href}
+                external
+                variant="primary"
+                className="self-start"
+              >
+                Visit live project
+                <FaExternalLinkAlt className="h-3.5 w-3.5" />
+              </ActionLink>
+            </div>
+          </article>
+        </Surface>
       </section>
 
       <section className="space-y-8">
@@ -146,7 +131,7 @@ export function Projects(): ReactElement {
               padding="none"
             >
               <article className="flex h-full flex-col">
-                <div className="overflow-hidden rounded-t-surface bg-surface-subtle">
+                <div className="overflow-hidden bg-line/30">
                   <Image
                     imageSrc={project.image}
                     alt={`${project.title} project interface`}
@@ -159,9 +144,7 @@ export function Projects(): ReactElement {
 
                 <div className="flex flex-1 flex-col gap-5 p-6 md:p-7">
                   <div className="space-y-3">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-                      {project.role}
-                    </p>
+                    <p className="eyebrow">{project.role}</p>
                     <h3 className="text-2xl font-semibold tracking-tight text-content">
                       {project.title}
                     </h3>

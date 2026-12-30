@@ -55,6 +55,7 @@ export function ContactForm(): ReactElement {
 
   return (
     <form
+      method="post"
       onSubmit={handleSubmit}
       className="space-y-6"
       aria-busy={isSubmitting}

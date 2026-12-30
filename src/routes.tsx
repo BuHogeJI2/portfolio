@@ -1,5 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { type RouteObject } from 'react-router-dom';
+import App from '@/app';
+import { RouteErrorPage } from '@/pages/route-error';
 import { Loader } from './components/base/loader/loader';
 
 const Home = lazy(() =>
@@ -26,7 +28,7 @@ const NotFound = lazy(() =>
   import('@/pages/404').then(mod => ({ default: mod.ErrorPage })),
 );
 
-export const routes: Array<RouteObject> = [
+const pages: RouteObject[] = [
   {
     index: true,
     element: (
@@ -77,4 +79,9 @@ export const routes: Array<RouteObject> = [
   },
 ];
 
-export default routes;
+export const rootRoute = {
+  path: '/',
+  element: <App />,
+  errorElement: <RouteErrorPage />,
+  children: pages,
+} satisfies RouteObject;

@@ -8,7 +8,7 @@ Personal portfolio site for Dmitry Demidovich.
 
 - home, about, skills, projects, and contact pages
 - downloadable CV
-- light and dark theme toggle
+- light SIGNAL layout with locally hosted fonts
 - project screenshots, profile photos, and social links
 - contact form integration through EmailJS
 
@@ -52,6 +52,8 @@ yarn build
 ```bash
 yarn preview
 ```
+
+For the separate static rendering trial, run `yarn preview:trial`. See [Project Structure](docs/project-structure.md#prerendering-trial) for the sample URLs.
 
 ## Contact Form Setup
 

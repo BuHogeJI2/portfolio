@@ -1,131 +1,118 @@
+@font-face {
+  font-family: 'Inter Tight';
+  src: url('/fonts/inter-tight-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
-  --color-canvas: 244 239 231;
-  --color-surface: 255 255 255;
-  --color-surface-elevated: 255 255 255;
-  --color-surface-subtle: 248 250 252;
-  --color-content: 15 23 42;
-  --color-content-muted: 71 85 105;
-  --color-content-subtle: 100 116 139;
-  --color-content-inverse: 255 255 255;
-  --color-accent: 62 115 109;
-  --color-accent-strong: 38 112 85;
-  --color-accent-contrast: 255 255 255;
-  --color-line: 203 213 225;
-  --color-line-strong: 148 163 184;
-  --color-focus: 38 112 85;
-  --radius-card: 1.75rem;
-  --radius-surface: 2rem;
-  --radius-control: 9999px;
-  --shadow-surface: 0 18px 50px rgb(15 23 42 / 0.08);
-  --shadow-elevated: 0 24px 70px rgb(15 23 42 / 0.12);
+@layer base {
+  :root {
+    color-scheme: light;
+    --paper: 242 241 236;
+    --ink: 26 27 25;
+    --muted: 93 98 89;
+    --control: 98 102 93;
+    --line: 212 214 206;
+    --signal: 199 240 75;
+    --gutter: clamp(1rem, 5vw, 1.5rem);
+    --display: clamp(1.75rem, 9.5vw, 3.5rem);
+    --title: clamp(1.625rem, 6vw, 2.25rem);
+  }
+
+  @screen md {
+    :root {
+      --gutter: 2rem;
+      --display: clamp(3.5rem, 7.4vw, 5rem);
+      --title: 2.5rem;
+    }
+  }
+
+  @screen lg {
+    :root {
+      --gutter: clamp(3rem, 4vw, 4rem);
+      --display: clamp(3.5rem, 5.25vw, 6rem);
+      --title: clamp(2.5rem, 3.4vw, 3.25rem);
+    }
+  }
+
+  html {
+    scroll-padding-top: 1.5rem;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-content antialiased lg:text-[1.0625rem];
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-semibold;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--display);
+    font-weight: 650;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  h2 {
+    font-size: var(--title);
+  }
+
+  a {
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--ink));
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    @apply bg-accent text-content;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
 }
 
-html.dark {
-  color-scheme: dark;
-  --color-canvas: 11 18 32;
-  --color-surface: 15 23 42;
-  --color-surface-elevated: 17 24 39;
-  --color-surface-subtle: 2 6 23;
-  --color-content: 248 250 252;
-  --color-content-muted: 203 213 225;
-  --color-content-subtle: 148 163 184;
-  --color-content-inverse: 15 23 42;
-  --color-accent: 6 182 212;
-  --color-accent-strong: 34 211 238;
-  --color-accent-contrast: 8 47 73;
-  --color-line: 255 255 255;
-  --color-line-strong: 226 232 240;
-  --color-focus: 34 211 238;
-  --shadow-surface: 0 20px 60px rgb(2 6 23 / 0.4);
-  --shadow-elevated: 0 30px 80px rgb(2 6 23 / 0.5);
-}
+@layer components {
+  .page-width {
+    @apply mx-auto w-full max-w-screen-2xl;
+    padding-inline: max(var(--gutter), env(safe-area-inset-left))
+      max(var(--gutter), env(safe-area-inset-right));
+  }
 
-/* Hide scrollbar for IE, Edge and Firefox */
-.scrollbar-hidden {
-  -ms-overflow-style: none;
-  /* IE and Edge */
-  scrollbar-width: none;
-  /* Firefox */
-}
-
-.scrollbar-hidden::-webkit-scrollbar {
-  display: none;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  min-width: 320px;
-  overflow-y: scroll;
-  overflow-x: hidden;
-  background: rgb(var(--color-canvas));
-  color: rgb(var(--color-content));
-  font-family: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
-  font-feature-settings:
-    'liga' 1,
-    'calt' 1;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-html.dark body {
-  background: rgb(var(--color-canvas));
-  color: rgb(var(--color-content));
-}
-
-::selection {
-  background: rgb(var(--color-accent) / 0.22);
-  color: inherit;
-}
-
-.page-background-art {
-  background: radial-gradient(
-      circle at top left,
-      rgb(var(--color-surface) / 0.92),
-      transparent 40%
-    ),
-    radial-gradient(
-      circle at top right,
-      rgb(var(--color-accent) / 0.16),
-      transparent 28%
-    ),
-    radial-gradient(
-      circle at bottom left,
-      rgb(var(--color-content) / 0.08),
-      transparent 30%
-    );
-}
-
-.page-background-grid {
-  background-image: linear-gradient(
-      rgb(var(--color-content) / 0.8) 1px,
-      transparent 1px
-    ),
-    linear-gradient(90deg, rgb(var(--color-content) / 0.8) 1px, transparent 1px);
-  background-size: 36px 36px;
-}
-
-html.dark .page-background-art {
-  background: radial-gradient(
-      circle at top left,
-      rgb(var(--color-accent-strong) / 0.08),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at top right,
-      rgb(var(--color-content) / 0.06),
-      transparent 26%
-    ),
-    radial-gradient(
-      circle at bottom left,
-      rgb(var(--color-accent) / 0.14),
-      transparent 28%
-    );
+  .eyebrow {
+    @apply font-mono text-[0.8125rem] font-normal uppercase tracking-wide text-content-muted;
+  }
 }

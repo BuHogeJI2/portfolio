@@ -30,17 +30,8 @@ export function SectionHeading({
         className,
       )}
     >
-      {eyebrow && (
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-accent">
-          {eyebrow}
-        </p>
-      )}
-      <h2
-        id={titleId}
-        className="text-3xl font-semibold tracking-tight text-content md:text-5xl"
-      >
-        {title}
-      </h2>
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      <h2 id={titleId}>{title}</h2>
       {description && (
         <div className="max-w-2xl text-base leading-7 text-content-muted md:text-lg">
           {description}

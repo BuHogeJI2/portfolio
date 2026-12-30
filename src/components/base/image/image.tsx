@@ -57,7 +57,7 @@ function ImageContent({
         role="img"
         aria-label={`Failed to load: ${alt}`}
       >
-        <span className="text-sm text-content-subtle">Image not available</span>
+        <span className="text-sm text-content-muted">Image not available</span>
       </div>
     );
   }

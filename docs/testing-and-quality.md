@@ -2,7 +2,7 @@
 
 ## Current State
 
-- Available scripts: `yarn dev`, `yarn build`, `yarn preview`, `yarn lint`, `yarn typecheck`
+- Available scripts: `yarn dev`, `yarn build`, `yarn preview`, `yarn preview:trial`, `yarn lint`, `yarn typecheck`
 - ESLint provides the repository lint gate
 - TypeScript runs in no-emit mode as the typecheck gate
 - There is no automated test suite because the current app contains presentation and integration code without non-trivial business logic
@@ -23,14 +23,25 @@ Then check the affected user flows in the browser.
 ## Manual Checks That Matter Here
 
 - route navigation works for home, about, skills, projects, contact, and 404
-- theme toggle still updates light and dark mode correctly
-- mobile navigation opens, closes, and routes correctly
+- the brand returns home, Work opens Projects, About links to Skills and the contact form stays reachable
+- the light layout loads without a theme flash, including with a previous theme preference in storage
+- the skip link, navigation and footer have clear keyboard focus, accessible names and logical order
+- the footer has no divider and keeps CV, GitHub, LinkedIn, Upwork and Email in order when wrapping
 - project case studies render screenshots, contribution details, and outbound links
 - skills capability content is available without hover or click interaction
 - contact form shows the right success or error state for the current EmailJS configuration
 - 404 and route-level error states provide working Home and Contact recovery actions
 - `/experience` resolves through the 404 route rather than a placeholder page
-- layout still holds together on mobile and desktop widths
+- check 320 × 568, 390 × 844, 430 × 932, 768 × 1024, 1024 × 768 and 1440 × 900. Check landscape, device insets, reduced motion, 200% zoom and enlarged text for clipped controls or horizontal scrolling
+
+## Static Preview Checks
+
+Run `yarn preview:trial` after changes to shared routes, styles or the shell.
+
+- Open `/`, `/work/hotelplan` and `/explore/built` directly with JavaScript disabled. Check readable content, working links, a single heading at level one, title, description and canonical URL.
+- Enable JavaScript, reload each path and check for hydration warnings. Follow the links between the case and answer, then use Back and Forward. Verify the page title follows navigation.
+- Check the network response for `/explore/problems` (308 to `/explore/built`), `/work/missing` and `/experience` (404 with recovery links).
+- Use the regular app to test a configured contact form. The trial skips local environment files. Direct email should work without JavaScript.
 
 ## Testing Scope Decision
 

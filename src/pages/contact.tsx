@@ -6,9 +6,10 @@ import { SectionHeading } from '@/components/base/section-heading/section-headin
 import { Surface } from '@/components/base/surface/surface';
 import { Tag } from '@/components/base/tag/tag';
 import { ContactForm } from '@/components/pages/contact/contact-form';
-import { socialLinksData } from '@/components/pages/home/social-links/social-links.const';
-
-const email = 'dzmitrydziamidovich@gmail.com';
+import {
+  email,
+  socialLinksData,
+} from '@/components/pages/home/social-links/social-links.const';
 
 const projectFit = [
   'A product interface that needs clearer hierarchy or stronger polish',
@@ -19,7 +20,7 @@ const projectFit = [
 export function ContactPage(): ReactElement {
   return (
     <Container>
-      <div className="space-y-12 py-12 md:space-y-16 md:py-20">
+      <div className="space-y-12 md:space-y-16">
         <PageIntro
           eyebrow="Contact"
           title="Have a frontend project in mind?"
@@ -49,9 +50,7 @@ export function ContactPage(): ReactElement {
 
             <Surface variant="subtle" className="space-y-5">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent">
-                  What happens next
-                </p>
+                <p className="eyebrow">What happens next</p>
                 <h2 className="mt-3 text-xl font-semibold text-content">
                   You’ll get a practical first reply.
                 </h2>
@@ -61,13 +60,13 @@ export function ContactPage(): ReactElement {
                 </p>
               </div>
 
-              <div className="border-t border-line/70 pt-5 dark:border-line/10">
+              <div className="border-t border-line pt-5">
                 <p className="text-sm text-content-muted">
                   Prefer email? Write directly to
                 </p>
                 <a
                   href={`mailto:${email}`}
-                  className="mt-2 inline-block break-all font-semibold text-content underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  className="mt-2 inline-flex min-h-11 max-w-full items-center font-semibold underline hover:decoration-2"
                 >
                   {email}
                 </a>
@@ -89,11 +88,12 @@ export function ContactPage(): ReactElement {
             </Surface>
           </div>
 
-          <Surface variant="elevated" className="lg:sticky lg:top-32">
+          <Surface
+            variant="elevated"
+            className="lg:sticky lg:top-8 [@media(scripting:none)]:hidden"
+          >
             <div className="mb-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent">
-                Project enquiry
-              </p>
+              <p className="eyebrow">Project enquiry</p>
               <h2 className="mt-3 text-2xl font-semibold tracking-tight text-content md:text-3xl">
                 Tell me what you need help with.
               </h2>

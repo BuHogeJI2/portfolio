@@ -6,11 +6,15 @@ import { PageIntro } from '@/components/base/page-intro/page-intro';
 import { SectionHeading } from '@/components/base/section-heading/section-heading';
 import { Surface } from '@/components/base/surface/surface';
 import { Tag } from '@/components/base/tag/tag';
-import { aboutHighlights, aboutStrengths, experience } from './about-me.const';
+import {
+  aboutHighlights,
+  aboutStrengths,
+  yearOfBeginning,
+} from './about-me.const';
 
 export function AboutMe(): ReactElement {
   return (
-    <div className="space-y-16 py-12 md:space-y-24 md:py-20">
+    <div className="space-y-16 md:space-y-24">
       <PageIntro
         eyebrow="About"
         title="Frontend engineering with a product mindset."
@@ -27,6 +31,9 @@ export function AboutMe(): ReactElement {
               size="large"
             >
               Download CV
+            </ActionLink>
+            <ActionLink to="/skills" variant="secondary" size="large">
+              Skills
             </ActionLink>
             <ActionLink to="/projects" variant="tertiary" size="large">
               View projects
@@ -80,10 +87,10 @@ export function AboutMe(): ReactElement {
           <div className="grid gap-4 sm:grid-cols-2">
             <Surface variant="subtle" padding="small">
               <p className="text-3xl font-semibold tracking-tight text-content">
-                {experience}+
+                Since {yearOfBeginning}
               </p>
               <p className="mt-1 text-sm text-content-muted">
-                Years in frontend development
+                Building product interfaces
               </p>
             </Surface>
             <Surface variant="subtle" padding="small">
@@ -148,7 +155,7 @@ export function AboutMe(): ReactElement {
               title="Need a frontend partner for a complex product?"
               description="Share the context and I’ll tell you where I can contribute across interface craft, product judgement, and implementation."
             />
-            <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:flex-col">
               <ActionLink to="/contact" size="large">
                 Contact me
               </ActionLink>

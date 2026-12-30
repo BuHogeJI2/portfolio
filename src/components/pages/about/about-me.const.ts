@@ -10,7 +10,6 @@ export type TAboutStrength = {
 };
 
 export const yearOfBeginning = 2020;
-export const experience = new Date().getFullYear() - yearOfBeginning;
 
 export const aboutHighlights: TAboutHighlight[] = [
   {

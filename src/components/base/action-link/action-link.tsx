@@ -32,18 +32,16 @@ export type TActionLinkProps =
   | IExternalActionLinkProps;
 
 const variantStyles: Record<TActionLinkVariant, string> = {
-  primary:
-    'bg-content text-content-inverse shadow-sm hover:-translate-y-0.5 hover:bg-accent-strong hover:shadow-elevated active:translate-y-0 active:shadow-sm',
+  primary: 'bg-content text-canvas hover:bg-accent hover:text-content',
   secondary:
-    'border border-line/80 bg-surface/75 text-content shadow-sm backdrop-blur hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent/10 hover:shadow-surface active:translate-y-0 active:shadow-sm dark:border-line/10',
-  tertiary:
-    'border border-accent/15 bg-accent/10 text-content shadow-sm hover:-translate-y-0.5 hover:border-accent/35 hover:bg-accent/20 hover:shadow-surface active:translate-y-0 active:shadow-sm',
+    'border border-control text-content hover:border-content hover:bg-line/50',
+  tertiary: 'text-content underline hover:decoration-2',
 };
 
 const sizeStyles: Record<TActionLinkSize, string> = {
-  small: 'min-h-10 px-4 py-2 text-sm',
-  medium: 'min-h-11 px-6 py-2.5 text-sm',
-  large: 'min-h-12 px-7 py-3 text-sm',
+  small: 'min-h-11 px-3 py-2 text-sm',
+  medium: 'min-h-11 px-4 py-2 text-sm',
+  large: 'min-h-12 px-5 py-3 text-base',
 };
 
 export function ActionLink(props: TActionLinkProps): ReactElement {
@@ -55,8 +53,7 @@ export function ActionLink(props: TActionLinkProps): ReactElement {
     ariaLabel,
   } = props;
   const styles = cn(
-    'inline-flex items-center justify-center gap-3 rounded-control font-semibold transition duration-200',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
+    'inline-flex max-w-full items-center justify-center gap-3 rounded-control text-center font-medium transition-colors',
     variantStyles[variant],
     sizeStyles[size],
     className,
