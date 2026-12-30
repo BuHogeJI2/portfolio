@@ -33,6 +33,8 @@ export async function render(path: string, entry: Entry) {
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <meta name="theme-color" content="#f2f1ec" />
         <meta name="robots" content="noindex" />
         {entry.css.map(file => (
           <link key={file} rel="stylesheet" href={`/${file}`} />

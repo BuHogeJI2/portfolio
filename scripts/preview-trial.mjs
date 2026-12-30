@@ -42,6 +42,13 @@ function servePage(request, response, next) {
   const { pathname, search } = new URL(`http://localhost${request.url}`);
   const path = pathname.replace(/\/+$/, '') || '/';
 
+  if (path === '/ask') {
+    response
+      .writeHead(302, { Location: '/', 'Cache-Control': 'no-store' })
+      .end();
+    return;
+  }
+
   if (path === '/explore/problems') {
     response.writeHead(308, { Location: `/explore/built${search}` }).end();
     return;

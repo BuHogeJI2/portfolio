@@ -3,10 +3,12 @@ import { ActionLink } from '@/components/base/action-link/action-link';
 import { Container } from '@/components/base/container/container';
 import { PageIntro } from '@/components/base/page-intro/page-intro';
 import { featuredProject as project } from '@/components/pages/projects/project.const';
+import App from '@/app';
+import { useSyncExternalStore } from 'react';
+import { RunPreview } from './run-preview';
 import { rootRoute } from '@/routes';
 import { suggestions } from '@/content/prepared';
-import { projects } from '@/content/records';
-import { sourceUrls, sourceLabels } from '@/content/sources';
+import { projects, workflow, experience } from '@/content/records';
 import { role } from '@/content/profile';
 
 const casePath = `/work/${project.id}`;
@@ -18,6 +20,15 @@ const metadata = new Map([
   ['/', ['Dmitry Demidovich | Software Engineer', role]],
   [casePath, [`${project.title} | Dmitry Demidovich`, project.summary]],
   [answerPath, [question, selected.text]],
+  ['/explore/agents', [suggestions.agents.question, workflow.context.text]],
+  [
+    '/explore/experience',
+    [suggestions.experience.question, experience.travel.text],
+  ],
+  [
+    '/preview/answers',
+    ['Answer states', 'Internal preview of simulated responses.'],
+  ],
   [
     '/about',
     [
@@ -47,22 +58,37 @@ const metadata = new Map([
 
 export const paths = [...metadata.keys()];
 
+// The prerendered pages all use the same initial service setting.
+const subscribe = () => () => {};
+
 function TrialLayout() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const mode = useSyncExternalStore(
+    subscribe,
+    () => new URLSearchParams(search).get('service'),
+    () => null,
+  );
   const path = pathname.replace(/\/+$/, '') || '/';
-  const [title, description] = metadata.get(path) ?? [
-    'Page not found',
-    'This page is not part of the portfolio.',
-  ];
+  const [title, description] =
+    path === '/ask'
+      ? ['Question', 'Ask about Dmitry’s work.']
+      : (metadata.get(path) ?? [
+          'Page not found',
+          'This page is not part of the portfolio.',
+        ]);
 
   return (
     <>
       <title>{title}</title>
       <meta name="description" content={description} />
-      {metadata.has(path) && (
+      {metadata.has(path) && !path.startsWith('/preview/') && (
         <link rel="canonical" href={`https://buhogeji.me${path}`} />
       )}
-      {rootRoute.element}
+      <App
+        preview={
+          mode === 'unavailable' || mode === 'limited' ? mode : 'available'
+        }
+      />
     </>
   );
 }
@@ -82,35 +108,13 @@ function ProjectCase() {
   );
 }
 
-function PreparedAnswer() {
-  return (
-    <Container>
-      <PageIntro
-        eyebrow="Prepared answer"
-        title={question}
-        description={selected.text}
-        actions={
-          <>
-            <ActionLink href={sourceUrls[selected.source]}>
-              {sourceLabels[selected.source]}
-            </ActionLink>
-            <ActionLink to={casePath} variant="secondary">
-              Read the {project.title} case
-            </ActionLink>
-          </>
-        }
-      />
-    </Container>
-  );
-}
-
 export const trialRoutes: RouteObject[] = [
   {
     ...rootRoute,
     element: <TrialLayout />,
     children: [
       { path: casePath, element: <ProjectCase /> },
-      { path: answerPath, element: <PreparedAnswer /> },
+      { path: '/preview/answers', element: <RunPreview /> },
       ...rootRoute.children,
     ],
   },

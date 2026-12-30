@@ -32,6 +32,7 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
 - Page-specific sections and content data: `src/components/pages/`
 - Reviewed content and sources: `src/content/`
 - Question handling and event checks: `src/agent/`
+- SIGNAL wave and dot illustrations: `src/visual-engine/`
 - SIGNAL styles: `src/styles/tailwind.css` and `tailwind.config.js`
 - Static assets: `public/`
 
@@ -52,6 +53,6 @@ This repository is a single React/Vite portfolio app. Use this file as the entry
 
 ## Current Product State
 
-- Active routes: home, about, skills, projects, contact, and 404
+- Active routes: home, three prepared answers under `/explore`, transient `/ask`, about, skills, projects, contact, and 404
 - Route-level failures use a dedicated recovery page consistent with the shared design system
 - The portfolio depends on static assets in `public/` for project screenshots, photos, fonts, icons, and CV download

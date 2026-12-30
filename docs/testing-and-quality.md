@@ -23,7 +23,7 @@ Then check the affected user flows in the browser.
 
 ## Offline answer checks
 
-`yarn test` covers content projection, local question matching, field activity, allowed blocks and the H1 consumer. `yarn typecheck` also checks required credits. No model or credentials are needed.
+`yarn test` covers content projection, local question matching, visit restoration, timeline overlaps, wave settings, field activity, allowed blocks and the H1 consumer. `yarn typecheck` also checks required credits. No model or credentials are needed.
 
 For cross-review, compare the three JSON Lines files in `src/agent/__fixtures__/` with the H1 examples in the harness project. The producer must still demonstrate that changing the fixture changes the answer and that cancellation prevents a second model turn. The consumer checks ordering, interruption, Stop, citations and restoration. Verify withdrawal separately from a version change, including records that were consulted but never cited.
 
@@ -45,11 +45,27 @@ For cross-review, compare the three JSON Lines files in `src/agent/__fixtures__/
 
 Run `yarn preview:trial` after changes to shared routes, styles or the shell.
 
-- Open `/`, `/work/hotelplan` and `/explore/built` directly with JavaScript disabled. Check readable content, working links, a single heading at level one, title, description and canonical URL.
-- On `/explore/built`, check the Podcast feed answer, source link and link back to the Hotelplan case.
-- Enable JavaScript, reload each path and check for hydration warnings. Follow the links between the case and answer, then use Back and Forward. Verify the page title follows navigation.
-- Check the network response for `/explore/problems` (308 to `/explore/built`), `/work/missing` and `/experience` (404 with recovery links).
+- Open `/`, `/work/hotelplan` and all three `/explore` topics directly with JavaScript disabled. Check readable content, working links, a single heading at level one, title, description and canonical URL.
+- On `/explore/built`, check the Podcast feed answer, Listen and Source links.
+- Enable JavaScript, reload each path and check for hydration warnings. Follow the link from the case to the answer, then use Back and Forward. Verify the page title follows navigation.
+- Check the network response for `/ask` (302 to Home), `/explore/problems` (308 to `/explore/built`), `/work/missing` and `/experience` (404 with recovery links).
 - Use the regular app to test a configured contact form. The trial skips local environment files. Direct email should work without JavaScript.
+
+### SIGNAL Home preview
+
+- Compare `/` with the original Home from `yarn vite prototypes/home --host 127.0.0.1`. On short screens the question field moves above the wave. Check that focus, a draft and the open editor each prevent reordering.
+- Focus the empty field and check the pulsing X, lime outline and preview hint. Type through 50, 100, 150 and 200 characters. Check reversal, paste, deletion, clearing, the last 20 characters remaining, four-line scrolling and the on-screen keyboard. Verify Shift+Enter and input method composition.
+- Try a suggestion, type `projects` and submit an unmatched question. Check that the trial only shows local results. Repeat with `/?service=unavailable` and `/?service=limited`. The hint should appear before focus and the draft should survive.
+- Open the wave, drag a point, change Dots, shuffle and close. With keyboard focus on the mesh, arrows select a point and Shift+arrows move it. Escape closes the editor. Reload, reset and reload again. Repeat with blocked storage and a broken `signal-wave` value.
+- Switch tabs and return. Check that motion resumes once. With reduced motion or unavailable Canvas, check readable content, usable input, contact and navigation.
+
+### Prepared workspace
+
+- Open Podcast feed, return via Portfolio and reopen. Switch to ai-config and back. Check the figure moves on each visit, including when switching mid-transition, resizing or returning from a hidden tab.
+- Ask “How does it handle failures?” on Podcast feed. Check the expanded example and proof. Go Back, switch to ai-config and ask again. Expect an unmatched question with the correct project. Check that the URL, history state and title contain no private wording.
+- Visit all five workflow steps, expand Review and open a different question. Check Back and Forward restore the selection, example, scroll position and draft. On Experience check the overlapping dates in 2017, 2018 and 2021, city growth and a new composition.
+- On a phone check the sticky return bar, keyboard clearance, dialog focus, Escape and focus return without reopening the keyboard. Reload each topic to check the default selection. Reload an unmatched question to check the return to Home.
+- In the trial, use `/preview/answers` to check Stop, confirmed cancellation, interruption, Retry, missing projects and service limits. Verify text survives an unsupported block. Compare sources and run details. Check that these controls are absent from ordinary answers.
 
 ## Testing Scope Decision
 

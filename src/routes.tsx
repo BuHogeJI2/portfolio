@@ -1,12 +1,10 @@
 import { lazy, Suspense } from 'react';
-import { type RouteObject } from 'react-router-dom';
+import { Navigate, type RouteObject } from 'react-router-dom';
 import App from '@/app';
+import { HomePage } from '@/pages/index';
+import { topics, address } from '@/agent/workspace';
 import { RouteErrorPage } from '@/pages/route-error';
 import { Loader } from './components/base/loader/loader';
-
-const Home = lazy(() =>
-  import('@/pages/index').then(mod => ({ default: mod.HomePage })),
-);
 
 const About = lazy(() =>
   import('@/pages/about').then(mod => ({ default: mod.AboutPage })),
@@ -29,13 +27,16 @@ const NotFound = lazy(() =>
 );
 
 const pages: RouteObject[] = [
+  { index: true, element: <HomePage />, handle: 'signal' },
+  ...topics.map(topic => ({
+    path: address(topic),
+    element: <HomePage />,
+    handle: 'signal',
+  })),
+  { path: '/ask', element: <HomePage />, handle: 'signal' },
   {
-    index: true,
-    element: (
-      <Suspense fallback={<Loader />}>
-        <Home />
-      </Suspense>
-    ),
+    path: '/explore/problems',
+    element: <Navigate to="/explore/built" replace />,
   },
   {
     path: 'about',

@@ -31,15 +31,18 @@ work, experience, CV and contacts. Both paths should remain useful when the live
 
 0. **Approved prototype** — complete. Keep it as the reference for interaction and visual quality.
 1. **Foundation and routing** — complete in `9fc5888`. The [local trial](../project-structure.md#prerendering-trial) verifies static pages and direct links.
-2. **Content and answer contract** — reviewed records and offline event handling are in place on the SIGNAL side. Joint verification remains open.
-3. **Home and motion** — bring the approved screen, wave editor and input into React.
+2. **Content and answer contract** — SIGNAL implementation committed in `7ce2878`. Joint H1 verification remains open.
+3. **Home and motion** — the React screen, wave editor and input are available for local review.
 4. **Prepared workspace** — deliver the three interactive answers and navigation without a model.
 5. **Standalone pages** — complete Work, project pages, About, contact access and recovery pages.
 6. **Live answers** — connect the parallel harness, including limits, interruptions and fallback.
 7. **Runtime Inspector** — show what happened in a real run.
 8. **Release verification** — verify the complete experience on devices and the hosting preview.
 
-**Current stage** — SIGNAL has the [reviewed content and local consumer](#phase-2--content-and-answer-contract).
+**Current stage** — [Home and motion](#phase-3--home-and-motion) and the
+[prepared workspace](#phase-4--prepared-workspace) are implemented in the app and
+[local preview](../project-structure.md#prerendering-trial). Both answer locally. Real-device touch
+and keyboard review remains open. Standalone pages are next.
 Dmitry approved the H1 examples, source checks and division of work on 30 December.
 The [joint H1 check](#parallel-harness-work) needs both implementations. Dmitry will decide the
 harness toolchain and integration approach separately with the harness agent.
@@ -491,6 +494,11 @@ requires the offline producer and a combined run of the same examples.
 
 #### Phase 3 — Home and motion
 
+**Ready for interaction review.** Compared the layout with the prototype at 390 × 844 and 1440 × 900.
+Checked short-screen ordering, reduced motion and service hints. The engine checks cover the full
+typing range, hidden surfaces and repeated mounting. Repeat the [interaction checks](../testing-and-quality.md#signal-home-preview)
+in a browser with a real phone keyboard and touch input before closing the phase.
+
 - Adapt the existing field, glyph, morph and display code into `src/visual-engine/`. Preserve the
   18 × 13 fitted mesh, default 50–72 columns, custom 8–110 columns, pixel ratio capped at 2 and
   52 × 52 illustration grid. Validate saved `signal-wave` data. Corrupt or blocked storage must leave
@@ -508,6 +516,11 @@ requires the offline producer and a combined run of the same examples.
 - Suggested commit — `feat: bring the SIGNAL home screen into React`
 
 #### Phase 4 — Prepared workspace
+
+**Ready for interaction review.** The three public topics share the question field, controls and
+tab-local history. The regular build reports live service unavailable. The trial adds simulated
+recovery and Inspector states at `/preview/answers`. Complete the
+[device checks](../testing-and-quality.md#prepared-workspace) before closing the phase.
 
 - Connect Home and the three explore routes using `src/components/agent/` and `src/agent/blocks/`.
   Implement the approved controls, evidence, display transitions, contextual follow-ups and honest
